@@ -428,9 +428,7 @@ body {
   line-height: 1.4;
   color: #D8F4FF;
   text-align: center;
-}
-
-/* Wish Card */
+}/* Wish Card */
 
 .wish-input {
   width: 100%;
@@ -492,9 +490,7 @@ body {
 .secondary-btn:hover {
   background: #FFFFFF;
   transform: translateY(-1px);
-}
-
-/* Screenshot Clean Mode */
+}/* Screenshot Clean Mode */
 
 .stage.screenshot-clean .sound-btn {
   opacity: 0;
@@ -575,7 +571,6 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
 }
-
 /* Shared Physical Transition */
 .sound-btn,
 .secondary-btn,
@@ -662,7 +657,6 @@ body {
   transform: none;
   filter: saturate(0.75);
 }
-
 .blow-ring-track {
   fill: none;
   stroke: rgba(4, 14, 32, 0.38);
@@ -712,9 +706,7 @@ body {
     inset 0 3px 8px rgba(146, 82, 4, 0.38),
     inset 0 -2px 5px rgba(255, 240, 180, 0.45),
     0 2px 6px rgba(4, 14, 32, 0.32);
-}
-
-/* Ocean Depth: อุ่นเล็กน้อยด้านบน-กลาง ลึกเข้มด้านขอบและด้านล่าง (Pure CSS gradient) */
+}/* Ocean Depth: อุ่นเล็กน้อยด้านบน-กลาง ลึกเข้มด้านขอบและด้านล่าง (Pure CSS gradient) */
 
 /* Softer Volumetric Light Beams (Static blur + screen blend; ไม่ animate filter) */
 .light-beam {
@@ -726,17 +718,13 @@ body {
   );
   filter: blur(28px);
   mix-blend-mode: screen;
-}
-
-/* Warm Ambient Halo + Contact Shadow ใต้ตัวละครและเค้ก (Pure radial-gradient, GPU-free) */
+}/* Warm Ambient Halo + Contact Shadow ใต้ตัวละครและเค้ก (Pure radial-gradient, GPU-free) */
 
 /* Soft 3D additions (Frontend) */
 /* Let the ring glow (drop-shadow) paint outside the SVG box instead of being cut */
 .blow-progress-svg {
   overflow: visible;
-}
-
-/* Card shadows reach ~48px below the last card: a little more room at the bottom of the scroll */
+}/* Card shadows reach ~48px below the last card: a little more room at the bottom of the scroll */
 
 
 /* ==========================================================================
@@ -1658,4 +1646,34 @@ body {
   visibility: hidden;
   pointer-events: none;
   transition: none;
+}
+
+/* ==========================================================================
+   Letter proportion: taller, less wide (closer to a 3:4 paper).
+   Portrait: the letter cannot grow upward (face and cake must stay visible),
+     so it gets narrower instead; the text wraps more and the card reads taller.
+   Desktop / larger landscape: a minimum height of ~4/3 of the width; the body
+     fills the extra space and the buttons sit at the bottom like a real letter.
+   844x390: no spare height, unchanged.
+   ========================================================================== */
+@media (orientation: portrait) {
+  .letter-paper {
+    width: min(330px, calc(100% - 40px));
+  }
+}
+
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
+  .letter-paper {
+    width: min(380px, calc(100% - 48px));
+  }
+}
+
+@media (orientation: landscape) and (min-height: 501px) {
+  .letter-paper {
+    width: min(400px, calc(50% - 28px));
+    min-height: min(540px, calc(100dvh - 120px));
+  }
+  .letter-body {
+    max-height: none;
+  }
 }
