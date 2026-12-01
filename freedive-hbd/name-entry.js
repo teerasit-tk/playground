@@ -6,7 +6,7 @@
  * v4: ?name= only PREFILLS the input (URL wins over the stored name); it never skips Screen 1.
  *
  * Usage (app.js):
- *   const card = NameEntry.initInline({ form, input, emptyHint, maxHint, copy,
+ *   const card = NameEntry.initInline({ form, input, [emptyHint], [maxHint], copy,
  *     defaultName, maxLength, onSubmit(name) {...} });
  *   card.prefill(); card.focus();
  */
@@ -72,12 +72,13 @@
 
     input.placeholder = copy.placeholder;
     input.setAttribute('maxlength', String(SETTINGS.maxLength));
-    emptyHint.textContent = String(copy.emptyHint).replace('{Default}', SETTINGS.defaultName);
-    maxHint.textContent = copy.maxHint;
+    // Hints are optional (v4.1 Screen 1 shows none)
+    if (emptyHint && copy.emptyHint) emptyHint.textContent = String(copy.emptyHint).replace('{Default}', SETTINGS.defaultName);
+    if (maxHint && copy.maxHint) maxHint.textContent = copy.maxHint;
 
     function updateHints() {
-      emptyHint.hidden = input.value.trim() !== '';
-      maxHint.hidden = Array.from(input.value).length < SETTINGS.maxLength;
+      if (emptyHint) emptyHint.hidden = input.value.trim() !== '';
+      if (maxHint) maxHint.hidden = Array.from(input.value).length < SETTINGS.maxLength;
     }
 
     input.addEventListener('input', updateHints);

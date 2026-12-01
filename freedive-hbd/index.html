@@ -59,9 +59,7 @@
 
       <div class="ui-col">
         <form id="name-form" class="cream-card name-card" novalidate>
-          <h1 id="name-title" class="name-card-title">Who's diving today?</h1>
-          <p id="name-subtitle" class="name-card-subtitle">Type a name, take a deep breath.</p>
-          <label id="name-label" for="name-input" class="name-card-label">Birthday diver</label>
+          <h1 id="name-title" class="name-card-title">Name your character</h1>
           <input
             id="name-input"
             class="name-input wish-input"
@@ -72,11 +70,9 @@
             autocapitalize="words"
             spellcheck="false"
             enterkeyhint="go"
-            aria-describedby="name-empty-hint name-max-hint"
+            aria-label="Birthday diver"
             placeholder="Boss"
           />
-          <p id="name-empty-hint" class="name-hint">No name? We'll dive in as Boss.</p>
-          <p id="name-max-hint" class="name-hint" hidden>Up to 24 characters</p>
           <button id="btn-next" type="submit" class="primary-pill-btn name-next-btn">Dive to the Cake</button>
         </form>
       </div>

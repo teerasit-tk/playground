@@ -24,13 +24,10 @@
 
 
     screen1: {
-      title: "Who's diving today?",
-      subtitle: 'Type a name, take a deep breath.',
-      label: 'Birthday diver',
-      placeholder: 'Boss', // Project Lead decision: Boss as the example; empty still -> Boss
-      nextButton: 'Dive to the Cake',
-      emptyHint: "No name? We'll dive in as {Default}.",
-      maxHint: 'Up to 24 characters'
+      title: 'Name your character',
+      inputLabel: 'Birthday diver', // aria-label only (no visible label, v4.1)
+      placeholder: 'Boss',          // empty input still -> Boss
+      nextButton: 'Dive to the Cake'
     },
 
     blow: {

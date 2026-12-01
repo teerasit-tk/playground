@@ -95,10 +95,8 @@
     /* ---------- Static copy (textContent only) ---------- */
     function hydrateCopy() {
       $('name-title').textContent = data.screen1.title;
-      $('name-subtitle').textContent = data.screen1.subtitle;
-      $('name-label').textContent = data.screen1.label;
       $('btn-next').textContent = data.screen1.nextButton;
-      nameInput.setAttribute('aria-label', data.aria.nameInput);
+      nameInput.setAttribute('aria-label', data.screen1.inputLabel);
       screen1.setAttribute('aria-label', data.aria.screen1);
 
       btnBlow.setAttribute('aria-label', data.aria.blowButton);
@@ -367,8 +365,6 @@
     const nameCard = window.NameEntry.initInline({
       form: nameForm,
       input: nameInput,
-      emptyHint: $('name-empty-hint'),
-      maxHint: $('name-max-hint'),
       copy: data.screen1,
       defaultName: data.defaultName,
       maxLength: data.maxNameLength,
