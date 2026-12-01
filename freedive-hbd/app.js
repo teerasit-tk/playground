@@ -62,9 +62,10 @@
     const letterSignoff = $('letter-signoff');
     const letterSender = $('letter-sender');
     const letterHint = $('letter-hint');
+    const btnLangEn = $('btn-lang-en');
+    const btnLangTh = $('btn-lang-th');
     const btnReplay = $('btn-replay');
     const btnScreenshotMode = $('btn-screenshot-mode');
-    const btnChangeName = $('btn-change-name');
     const btnRestoreUi = $('btn-restore-ui');
 
     /* ---------- Systems ---------- */
@@ -88,6 +89,8 @@
     let lastTime = 0;
     let phaseTimer = null;
     let letterTimer = null;
+    // Letter language: 'en' (default) or 'th'. Kept through Blow Again / reopening; not across reloads.
+    let letterLang = 'en';
     let swapTimer = null;
 
     const t = (template) => window.NameEntry.fill(template, currentName);
@@ -107,13 +110,6 @@
       sceneReady.alt = data.alt.blowReady;
       sceneBlow.alt = data.alt.blowActive;
 
-      letterLines.textContent = '';
-      data.letter.lines.forEach((line) => {
-        const p = document.createElement('p');
-        p.textContent = line;
-        letterLines.appendChild(p);
-      });
-      letterSignoff.textContent = data.letter.signoff;
       const sender = String(data.letter.sender || data.senderName || '').trim();
       const senderIsPlaceholder = !sender || /^\[.*\]$/.test(sender);
       letterSender.hidden = senderIsPlaceholder;
@@ -123,8 +119,6 @@
       btnReplay.textContent = data.buttons.blowAgain;
       btnScreenshotMode.textContent = data.buttons.hideUi;
       btnRestoreUi.textContent = data.buttons.showUi;
-      btnChangeName.textContent = data.buttons.changeName;
-      btnChangeName.setAttribute('aria-label', data.aria.changeName);
     }
 
     /* ---------- Name-dependent copy, resolved at render time ---------- */
@@ -134,8 +128,31 @@
       screen2.setAttribute('aria-label', t(data.aria.screen2));
       envelopeTo.textContent = t(data.envelope.to);
       envelopeBtn.setAttribute('aria-label', t(data.aria.envelope));
-      letterHeading.textContent = t(data.letter.heading);
+      renderLetter();
       letter.setAttribute('aria-label', t(data.aria.letter));
+    }
+
+    /* ---------- Letter text in the selected language (textContent only) ---------- */
+    function renderLetter() {
+      const copy = letterLang === 'th' ? data.letter.th : data.letter;
+      letter.setAttribute('lang', letterLang);
+      letterHeading.textContent = t(copy.heading);
+      letterLines.textContent = '';
+      copy.lines.forEach((line) => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        letterLines.appendChild(p);
+      });
+      letterSignoff.textContent = copy.signoff;
+      btnLangEn.setAttribute('aria-pressed', String(letterLang === 'en'));
+      btnLangTh.setAttribute('aria-pressed', String(letterLang === 'th'));
+    }
+
+    function setLetterLang(lang) {
+      if (lang === letterLang) return;
+      letterLang = lang;
+      renderLetter();
+      letter.querySelector('.letter-body').scrollTop = 0;
     }
 
     /* ---------- Screen switch (§9 transition) ---------- */
@@ -427,7 +444,8 @@
     });
 
     btnReplay.addEventListener('click', () => flow.go('dark'));
-    btnChangeName.addEventListener('click', () => flow.go('name'));
+    btnLangEn.addEventListener('click', () => setLetterLang('en'));
+    btnLangTh.addEventListener('click', () => setLetterLang('th'));
     btnScreenshotMode.addEventListener('click', () => {
       stage.classList.add('screenshot-clean');
       try { btnRestoreUi.focus({ preventScroll: true }); } catch (_) { btnRestoreUi.focus(); }

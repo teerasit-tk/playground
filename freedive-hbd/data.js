@@ -46,17 +46,26 @@
       tapLabel: 'Tap to Open'
     },
 
+    // Letter text from card-draft.md: English block first, Thai block after it
     letter: {
       heading: 'Happy Birthday, {Name}!',
       lines: [
-        'Today, the whole ocean is celebrating you.',
-        'May this year bring calm water, easy breaths, and big smiles.',
-        'Dive deep into what you love, and come up glowing every time.',
-        "Here's to your best year yet."
+        'Wishing you a calm, happy year.',
+        'May all your plans go smoothly.',
+        'Thank you for being you. Enjoy your day!'
       ],
       signoff: 'With love,',
       sender: SENDER_NAME, // shown only when not empty and not "[Sender name]"
-      screenshotHint: 'Screenshot this to keep the moment.'
+      screenshotHint: 'Screenshot this to keep the moment.',
+      th: {
+        heading: 'สุขสันต์วันเกิดนะ {Name}!',
+        lines: [
+          'ขอให้ปีนี้เป็นปีที่สบายใจ มีความสุข',
+          'ทำอะไรก็ราบรื่นทุกอย่าง',
+          'ขอบคุณที่เป็นตัวของตัวเองนะ ขอให้วันนี้เป็นวันที่ดีนะ'
+        ],
+        signoff: 'ด้วยรักและคิดถึง,'
+      }
     },
 
     buttons: {
