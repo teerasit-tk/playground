@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Freedive to Your Wish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/animations.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="assets/duck-dive.js"></script>
+  <script defer src="assets/particles.js"></script>
+  <script defer src="assets/sound-fx.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="app-stage" class="stage scene-1" aria-label="Freedive to Your Wish">
+    <!-- Ocean Depth Layers -->
+    <div class="ocean-layer ocean-bg" aria-hidden="true"></div>
+    <div class="ocean-layer sun-rays" aria-hidden="true"></div>
+    <div class="water-surface" aria-hidden="true"></div>
+    <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-left">
+        <div id="depth-pill" class="hud-pill" aria-live="polite">
+          <span class="hud-dot" aria-hidden="true"></span>
+          <span id="depth-text">Depth 0 m</span>
+        </div>
+        <div id="wish-counter-pill" class="hud-pill is-hidden" aria-live="polite">
+          <span id="wish-counter-text">Wishes found 0/4</span>
+        </div>
+      </div>
+      <button id="sound-toggle" type="button" class="sound-btn" aria-pressed="false" aria-label="Sound off">
+        <span aria-hidden="true">🔊</span>
+        <span class="sound-label-on">Sound: On</span>
+        <span class="sound-label-off">Sound: Off</span>
+      </button>
+    </header>
+
+    <!-- Persistent Characters (Inline SVGs for Joint Animation) -->
+    <div class="character-layer" aria-hidden="true">
+      <div id="diver-wrapper" class="diver-wrapper">
+        <svg id="freediver-svg" class="freediver-svg state-surface" viewBox="0 0 240 360" width="240" height="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Freediver">
+  <defs>
+    <linearGradient id="fd-skin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FCE4D4"/>
+      <stop offset="100%" stop-color="#F5D3BF"/>
+    </linearGradient>
+    <linearGradient id="fd-fin-blade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F86C18"/>
+      <stop offset="45%" stop-color="#F4AC20"/>
+      <stop offset="100%" stop-color="#FFE066"/>
+    </linearGradient>
+    <linearGradient id="fd-shorts-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2B507E"/>
+      <stop offset="100%" stop-color="#183450"/>
+    </linearGradient>
+    <linearGradient id="fd-snorkel-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF8234"/>
+      <stop offset="60%" stop-color="#F86C18"/>
+      <stop offset="100%" stop-color="#C84818"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Root group: controls scene X/Y translation and overall body pitch -->
+  <g id="diver-root" transform="translate(120, 185) rotate(90) translate(-120, -185)">
+
+    <!-- ==================== RIGHT LEG (BACK) ==================== -->
+    <g id="diver-leg-right" style="transform-origin: 118px 190px;">
+      <!-- Thigh -->
+      <path d="M110 188 C108 208, 109 224, 111 238 L127 238 C129 224, 129 206, 126 188 Z" fill="#F0C6B2"/>
+      <!-- Shorts cuff right -->
+      <path d="M108 186 L128 186 L128 202 L109 202 Z" fill="#183450"/>
+      <path d="M109 199 L128 199 L128 203 L109 203 Z" fill="#C84818"/>
+
+      <!-- Calf + Foot -->
+      <g id="diver-calf-right" style="transform-origin: 119px 236px;">
+        <path d="M111 236 C110 252, 111 266, 113 278 L125 278 C127 265, 127 250, 126 236 Z" fill="#F0C6B2"/>
+        <!-- Long Freedive Fin Right -->
+        <g id="diver-fin-right" style="transform-origin: 119px 276px;">
+          <!-- Foot pocket -->
+          <path d="M111 273 C110 282, 110 292, 112 296 L127 296 C128 290, 127 281, 125 273 Z" fill="#C84818"/>
+          <ellipse cx="119" cy="278" rx="6" ry="3.5" fill="#241209" opacity="0.35"/>
+          <!-- Long blade -->
+          <path d="M111 294 L106 346 C112 343, 118 348, 121 344 C124 348, 129 343, 132 346 L127 294 Z" fill="url(#fd-fin-blade)"/>
+          <!-- Center ribs -->
+          <path d="M116 296 L114 342 M122 296 L124 342" stroke="#C84818" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- ==================== LEFT LEG (FRONT) ==================== -->
+    <g id="diver-leg-left" style="transform-origin: 120px 190px;">
+      <!-- Thigh -->
+      <path d="M111 188 C109 208, 110 225, 112 238 L129 238 C131 224, 131 206, 128 188 Z" fill="url(#fd-skin-grad)"/>
+      <!-- Shorts cuff left -->
+      <path d="M109 186 L130 186 L130 203 L110 203 Z" fill="#24446C"/>
+      <path d="M110 200 L130 200 L130 204 L110 204 Z" fill="#F86C18"/>
+
+      <!-- Calf + Foot -->
+      <g id="diver-calf-left" style="transform-origin: 120px 236px;">
+        <path d="M112 236 C111 252, 112 266, 114 278 L127 278 C129 265, 129 250, 128 236 Z" fill="url(#fd-skin-grad)"/>
+        <!-- Long Freedive Fin Left -->
+        <g id="diver-fin-left" style="transform-origin: 120px 276px;">
+          <!-- Foot pocket -->
+          <path d="M112 273 C111 282, 111 292, 113 296 L128 296 C129 290, 128 281, 126 273 Z" fill="#F86C18"/>
+          <ellipse cx="120" cy="278" rx="6" ry="3.5" fill="#241209" opacity="0.28"/>
+          <!-- Long blade -->
+          <path d="M112 294 L107 348 C113 345, 119 350, 122 346 C125 350, 130 345, 134 348 L128 294 Z" fill="url(#fd-fin-blade)"/>
+          <!-- Center ribs & side rails -->
+          <path d="M112 294 L107 348" stroke="#F86C18" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M128 294 L134 348" stroke="#F86C18" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M117 296 L115 344 M123 296 L125 344" stroke="#C84818" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- ==================== TORSO + HEAD + ARMS (Hinges at Hip 120, 185) ==================== -->
+    <g id="diver-torso" style="transform-origin: 120px 185px;">
+
+      <!-- Right Arm (Back arm) -->
+      <g id="diver-arm-right" style="transform-origin: 126px 132px;">
+        <path d="M124 128 C134 134, 140 150, 138 166 C137 173, 134 180, 131 182 C127 183, 124 179, 125 173 C126 164, 124 148, 118 136 Z" fill="#F0C6B2"/>
+      </g>
+
+      <!-- Upper Body (Torso skin) -->
+      <path d="M106 128 C105 144, 106 164, 108 176 L133 176 C135 162, 136 144, 132 128 C128 122, 112 122, 106 128 Z" fill="url(#fd-skin-grad)"/>
+      <!-- Subtle chest/belly shading -->
+      <path d="M107 132 C106 146, 107 162, 109 174 L115 174 C113 158, 113 144, 114 130 Z" fill="#F0C6B2" opacity="0.55"/>
+      <!-- Swim Shorts (Navy + Orange/Gold side stripe) -->
+      <path d="M107 170 C106 178, 106 186, 108 194 L133 194 C135 186, 135 178, 134 170 Z" fill="url(#fd-shorts-grad)"/>
+      <!-- Orange/Gold side stripe -->
+      <path d="M114 172 L119 172 L122 193 L115 193 Z" fill="#F86C18"/>
+      <path d="M116 172 L119 172 L121 193 L118 193 Z" fill="#F4AC20"/>
+      <!-- Waistband highlight -->
+      <path d="M108 171 L133 171" stroke="#183450" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- ==================== HEAD (Pivot at Neck 120, 118) ==================== -->
+      <g id="diver-head" style="transform-origin: 120px 118px;">
+        <!-- Neck -->
+        <rect x="113" y="114" width="14" height="14" rx="6" fill="#F0C6B2"/>
+
+        <!-- Back Hair -->
+        <path d="M92 92 C86 80, 92 62, 108 58 C126 54, 144 64, 144 84 C144 96, 138 108, 126 112 L100 108 Z" fill="#242428"/>
+
+        <!-- Head / Face Base (facing right in upright pose) -->
+        <path d="M99 82 C99 68, 114 64, 128 66 C142 68, 148 80, 146 96 C144 110, 132 117, 118 117 C105 117, 99 104, 99 82 Z" fill="url(#fd-skin-grad)"/>
+
+        <!-- Ear -->
+        <ellipse cx="102" cy="95" rx="5.5" ry="7" fill="#F0C6B2"/>
+        <path d="M101 92 C103 93, 103 97, 101 98" stroke="#E0AC96" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+        <!-- Cheek Blush -->
+        <ellipse cx="128" cy="102" rx="6.5" ry="4.5" fill="#F28B82" opacity="0.72"/>
+
+        <!-- Happy / Calm Eye -->
+        <path d="M126 89 C129 85, 134 85, 136 89" stroke="#242428" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        <!-- Eyebrow -->
+        <path d="M125 81 C129 79, 135 80, 138 82" stroke="#242428" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+
+        <!-- Nose & Nose Plaster -->
+        <path d="M144 92 C148 93, 148 97, 144 98" fill="#F0C6B2"/>
+        <g id="diver-nose-plaster" transform="translate(137, 91) rotate(-8)">
+          <rect x="0" y="0" width="11" height="5.5" rx="2.5" fill="#F8BCAC" stroke="#E49C8C" stroke-width="0.9"/>
+          <circle cx="3.5" cy="2.7" r="0.6" fill="#FFF0EC"/>
+          <circle cx="5.5" cy="2.7" r="0.6" fill="#FFF0EC"/>
+          <circle cx="7.5" cy="2.7" r="0.6" fill="#FFF0EC"/>
+        </g>
+
+        <!-- Mouth: Default smile vs Blowing -->
+        <g id="diver-mouth-smile">
+          <path d="M132 106 C135 109, 140 109, 142 106" stroke="#8C4838" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+        <g id="diver-mouth-blow" opacity="0">
+          <!-- Pursed mouth for blowing cake -->
+          <ellipse cx="141" cy="107" rx="3.2" ry="2.6" fill="#EC6058" stroke="#8C4838" stroke-width="1.2"/>
+          <!-- Cheek puff highlight -->
+          <ellipse cx="131" cy="103" rx="6" ry="4.8" fill="#FCE4D4"/>
+          <ellipse cx="130" cy="104" rx="4.5" ry="3.5" fill="#F28B82" opacity="0.6"/>
+        </g>
+
+        <!-- Messy Black Hair Front Tufts -->
+        <path d="M96 86 C93 74, 98 60, 114 57 C124 55, 135 58, 143 66 C147 70, 148 75, 144 78 C139 74, 134 73, 129 76 C125 71, 118 71, 114 76 C110 73, 105 76, 103 84 Z" fill="#242428"/>
+        <!-- Spiky hair tufts -->
+        <path d="M108 58 L103 49 L115 55 L122 46 L128 56 L138 52 L136 62 Z" fill="#242428"/>
+        <path d="M112 62 C118 60, 126 60, 132 64" stroke="#383840" stroke-width="2" stroke-linecap="round" fill="none"/>
+
+        <!-- Mask Strap around head -->
+        <path d="M98 83 L122 83" stroke="#2C2C34" stroke-width="5" stroke-linecap="round"/>
+
+        <!-- Low-volume Freedive Mask (Orange frame + dark silicone + tinted lens) -->
+        <g id="diver-mask">
+          <!-- Silicone skirt -->
+          <path d="M123 76 C133 74, 145 77, 147 84 C148 90, 143 94, 135 94 C127 94, 122 89, 123 76 Z" fill="#2C2C34"/>
+          <!-- Orange frame -->
+          <rect x="125" y="77" width="21" height="14" rx="5.5" fill="#F86C18" stroke="#C84818" stroke-width="1.2"/>
+          <!-- Lens -->
+          <rect x="127.5" y="79" width="16" height="10" rx="4" fill="#383840" opacity="0.72"/>
+          <!-- Lens reflection -->
+          <path d="M130 81 L136 81 L133 87 L129 87 Z" fill="#FFFFFF" opacity="0.35"/>
+        </g>
+
+        <!-- Orange J-Snorkel -->
+        <g id="diver-snorkel">
+          <path d="M110 56 L112 103 C112 110, 119 113, 127 110 L132 107" stroke="url(#fd-snorkel-grad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <!-- Snorkel clip -->
+          <rect x="108" y="80" width="7" height="4.5" rx="1.5" fill="#2C2C34"/>
+          <!-- Snorkel top opening -->
+          <ellipse cx="110" cy="56" rx="2.8" ry="1.4" fill="#C84818"/>
+        </g>
+      </g>
+
+      <!-- Left Arm (Front arm + Dive Computer) -->
+      <g id="diver-arm-left" style="transform-origin: 112px 132px;">
+        <!-- Upper & Lower Arm -->
+        <path d="M108 128 C100 136, 98 152, 101 168 C102 175, 105 182, 109 183 C113 184, 115 179, 114 172 C112 162, 112 146, 116 135 Z" fill="url(#fd-skin-grad)"/>
+        <!-- Dive Computer on Left Wrist -->
+        <g id="diver-dive-computer" transform="translate(100, 169) rotate(-8)">
+          <rect x="0" y="0" width="14" height="5.5" rx="2" fill="#24242C"/>
+          <rect x="2.5" y="-1.5" width="9" height="8.5" rx="2.5" fill="#F86C18"/>
+          <rect x="4" y="0" width="6" height="5.5" rx="1.2" fill="#484852"/>
+          <circle cx="7" cy="2.7" r="1.2" fill="#7AE8E0"/>
+        </g>
+      </g>
+
+    </g>
+  </g>
+</svg>
+      </div>
+      <div id="manta-wrapper" class="manta-wrapper">
+        <svg id="manta-svg" class="manta-svg" viewBox="0 0 320 200" width="320" height="200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Manta Ray">
+  <defs>
+    <linearGradient id="manta-top-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E3F66"/>
+      <stop offset="100%" stop-color="#142B47"/>
+    </linearGradient>
+    <linearGradient id="manta-belly-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCF0DC"/>
+      <stop offset="100%" stop-color="#E8DDD0"/>
+    </linearGradient>
+    <linearGradient id="manta-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#224973"/>
+      <stop offset="70%" stop-color="#142B47"/>
+      <stop offset="100%" stop-color="#0E2036"/>
+    </linearGradient>
+  </defs>
+
+  <g id="manta-root" style="transform-origin: 165px 105px;">
+    <!-- Tail (whip tail) -->
+    <g id="manta-tail" style="transform-origin: 112px 118px;">
+      <path d="M114 118 C82 126, 48 134, 18 124 C14 123, 12 126, 17 128 C48 140, 84 134, 116 124 Z" fill="#142B47"/>
+    </g>
+
+    <!-- Back / Right Wing (upper-far wing in 3/4 view) -->
+    <g id="manta-wing-right" style="transform-origin: 170px 92px;">
+      <path d="M148 92 C164 62, 186 24, 214 16 C220 15, 224 20, 218 28 C202 52, 194 74, 196 92 Z" fill="url(#manta-wing-grad)"/>
+      <!-- Wing tip pale accent -->
+      <path d="M198 30 C206 20, 214 16, 218 20 C215 26, 208 32, 202 36 Z" fill="#FCF0DC" opacity="0.7"/>
+    </g>
+
+    <!-- Main Body -->
+    <g id="manta-body" style="transform-origin: 175px 108px;">
+      <!-- Dorsal body -->
+      <path d="M110 116 C125 96, 160 84, 205 88 C236 91, 260 98, 268 108 C258 122, 224 132, 180 130 C145 128, 122 124, 110 116 Z" fill="url(#manta-top-grad)"/>
+      <!-- Cream Belly -->
+      <path d="M120 118 C142 128, 186 134, 232 124 C248 120, 260 114, 266 109 C244 114, 206 116, 166 113 C144 112, 128 114, 120 118 Z" fill="url(#manta-belly-grad)"/>
+      <!-- Shoulder white patches -->
+      <path d="M188 92 C204 88, 222 90, 234 95 C222 98, 204 98, 190 96 Z" fill="#FCF0DC" opacity="0.82"/>
+      <!-- 5 Gill slits -->
+      <g stroke="#8E7E70" stroke-width="1.6" stroke-linecap="round" opacity="0.7">
+        <path d="M214 117 Q216 121 213 124"/>
+        <path d="M206 118 Q208 122 205 125"/>
+        <path d="M198 118 Q200 122 197 125"/>
+        <path d="M190 118 Q192 122 189 125"/>
+        <path d="M182 117 Q184 121 181 124"/>
+      </g>
+      <!-- Cephalic fins (horns) -->
+      <path d="M254 102 C270 98, 286 100, 294 106 C284 109, 270 108, 258 106 Z" fill="#142B47"/>
+      <path d="M256 112 C272 116, 286 118, 292 113 C284 110, 270 110, 258 110 Z" fill="#E8DDD0"/>
+      <!-- Friendly Eye -->
+      <circle cx="252" cy="103" r="3.4" fill="#0B1626"/>
+      <circle cx="253.2" cy="102" r="1.2" fill="#FFF9EE"/>
+      <!-- Gentle smile -->
+      <path d="M262 111 C266 113, 270 112, 273 110" stroke="#6E472B" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Front / Left Wing (large foreground wing) -->
+    <g id="manta-wing-left" style="transform-origin: 175px 112px;">
+      <path d="M142 112 C164 110, 194 112, 214 116 C202 146, 178 178, 152 188 C144 191, 140 184, 142 174 C146 150, 144 128, 142 112 Z" fill="url(#manta-wing-grad)"/>
+      <!-- Underside highlight on wing edge -->
+      <path d="M148 184 C156 178, 168 164, 178 148 C168 162, 156 174, 145 180 Z" fill="#FCF0DC" opacity="0.65"/>
+    </g>
+  </g>
+</svg>
+      </div>
+    </div>
+
+    <!-- Scene 1: Intro (Water Surface) -->
+    <section id="scene-1" class="scene scene-1 is-active" aria-labelledby="intro-title">
+      <div class="cream-card intro-card">
+        <h1 id="intro-title" class="intro-title">Freedive to Your Wish</h1>
+        <p id="intro-subtitle" class="intro-subtitle">Happy Birthday, Boss!</p>
+        <p id="intro-tagline" class="intro-tagline">Take a deep breath, relax, and dive into the ocean together.</p>
+      </div>
+      <div class="scene-1-footer">
+        <button id="btn-start-dive" type="button" class="cta-btn">Start Diving</button>
+      </div>
+    </section>
+
+    <!-- Scene 2: The Guide (Manta Ray) -->
+    <section id="scene-2" class="scene scene-2" aria-labelledby="guide-greeting" aria-hidden="true">
+      <div class="cream-card guide-card">
+        <h2 id="guide-greeting" class="guide-greeting">Welcome underwater, Boss!</h2>
+        <p id="guide-text" class="guide-text">Follow me down deep — your ocean friends have wishes waiting for you.</p>
+        <button id="btn-follow-manta" type="button" class="cta-btn">Follow the Manta</button>
+      </div>
+    </section>
+
+    <!-- Scene 3: Sea Creatures (4 Wishes) -->
+    <section id="scene-3" class="scene scene-3" aria-labelledby="scene3-instruction" aria-hidden="true">
+      <p id="scene3-instruction" class="scene3-instruction">Tap each sea friend to read their birthday wish</p>
+
+      <div class="creatures-stage">
+        <button type="button" class="creature-hotspot hotspot-jellyfish" data-creature="jellyfish" aria-label="Little Jellyfish — Tap to read wish">
+          <svg id="creature-jellyfish-svg" class="creature-svg creature-jellyfish" viewBox="0 0 180 220" width="180" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glowing Little Jellyfish">
+  <defs>
+    <radialGradient id="jelly-bell-grad" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#E0C3FC" stop-opacity="0.92"/>
+      <stop offset="65%" stop-color="#7AE8E0" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#48B8D0" stop-opacity="0.65"/>
+    </radialGradient>
+    <radialGradient id="jelly-glow-grad" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#7AE8E0" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#7AE8E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <g id="jelly-root" style="transform-origin: 90px 100px;">
+    <!-- Soft Bioluminescent Halo -->
+    <circle cx="90" cy="88" r="78" fill="url(#jelly-glow-grad)"/>
+
+    <!-- Back Tentacles -->
+    <g id="jelly-tentacles-back" style="transform-origin: 90px 104px;">
+      <path d="M68 104 C60 128, 74 148, 66 174 C62 186, 68 196, 72 200" stroke="#A688FA" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.65"/>
+      <path d="M90 106 C98 130, 82 154, 92 182 C96 192, 90 202, 86 206" stroke="#A688FA" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+      <path d="M112 104 C120 128, 106 150, 114 176 C118 188, 112 196, 108 200" stroke="#A688FA" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.65"/>
+    </g>
+
+    <!-- Front Tentacles -->
+    <g id="jelly-tentacles-front" style="transform-origin: 90px 104px;">
+      <path d="M56 102 C46 126, 60 148, 50 172 C46 182, 50 190, 54 194" stroke="#7AE8E0" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.88"/>
+      <path d="M78 106 C70 132, 86 158, 76 184 C73 194, 77 202, 81 205" stroke="#D8F4FF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <path d="M102 106 C110 132, 94 158, 104 184 C107 194, 103 202, 99 205" stroke="#D8F4FF" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.9"/>
+      <path d="M124 102 C134 126, 120 148, 130 172 C134 182, 130 190, 126 194" stroke="#7AE8E0" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.88"/>
+    </g>
+
+    <!-- Jellyfish Bell (Pulses / Contracts) -->
+    <g id="jelly-bell" style="transform-origin: 90px 96px;">
+      <!-- Main dome -->
+      <path d="M40 96 C38 56, 60 36, 90 36 C120 36, 142 56, 140 96 C132 106, 120 98, 110 105 C100 110, 90 101, 80 106 C70 110, 60 100, 50 105 C44 107, 41 102, 40 96 Z" fill="url(#jelly-bell-grad)" stroke="#D8F4FF" stroke-width="2"/>
+      <!-- Glowing spots -->
+      <circle cx="68" cy="60" r="5" fill="#FFF9EE" opacity="0.55"/>
+      <circle cx="110" cy="56" r="4" fill="#FFF9EE" opacity="0.5"/>
+      <circle cx="92" cy="48" r="3" fill="#FFF9EE" opacity="0.6"/>
+      <!-- Cute Face -->
+      <circle cx="77" cy="80" r="3.2" fill="#241209"/>
+      <circle cx="103" cy="80" r="3.2" fill="#241209"/>
+      <circle cx="78" cy="79" r="1" fill="#FFF9EE"/>
+      <circle cx="104" cy="79" r="1" fill="#FFF9EE"/>
+      <ellipse cx="70" cy="85" rx="4.5" ry="2.8" fill="#F28B82" opacity="0.7"/>
+      <ellipse cx="110" cy="85" rx="4.5" ry="2.8" fill="#F28B82" opacity="0.7"/>
+      <path d="M85 84 C88 87, 92 87, 95 84" stroke="#241209" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>
+          <span class="creature-badge" aria-hidden="true">✓</span>
+        </button>
+
+        <button type="button" class="creature-hotspot hotspot-turtle" data-creature="turtle" aria-label="Sea Turtle — Tap to read wish">
+          <svg id="creature-turtle-svg" class="creature-svg creature-turtle" viewBox="0 0 220 180" width="220" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sea Turtle">
+  <defs>
+    <linearGradient id="turtle-shell-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4E9A76"/>
+      <stop offset="100%" stop-color="#2D5E46"/>
+    </linearGradient>
+    <linearGradient id="turtle-skin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8FD19E"/>
+      <stop offset="100%" stop-color="#58A47C"/>
+    </linearGradient>
+  </defs>
+
+  <g id="turtle-root" style="transform-origin: 110px 95px;">
+    <!-- Back Flipper Right (far) -->
+    <g id="turtle-flipper-back-r" style="transform-origin: 64px 104px;">
+      <path d="M66 102 C50 112, 34 114, 28 106 C25 100, 38 94, 62 96 Z" fill="#468A66"/>
+    </g>
+
+    <!-- Front Flipper Right (far) -->
+    <g id="turtle-flipper-front-r" style="transform-origin: 142px 92px;">
+      <path d="M140 90 C152 68, 168 48, 178 46 C184 46, 182 58, 168 78 C158 92, 148 96, 140 94 Z" fill="#468A66"/>
+    </g>
+
+    <!-- Back Flipper Left (near) -->
+    <g id="turtle-flipper-back-l" style="transform-origin: 66px 114px;">
+      <path d="M68 112 C52 124, 34 128, 28 122 C24 116, 38 106, 64 106 Z" fill="url(#turtle-skin-grad)"/>
+    </g>
+
+    <!-- Head -->
+    <g id="turtle-head" style="transform-origin: 158px 94px;">
+      <path d="M150 92 C160 80, 178 74, 192 80 C202 84, 204 96, 196 104 C186 112, 164 110, 152 104 Z" fill="url(#turtle-skin-grad)"/>
+      <!-- Cream jaw -->
+      <path d="M168 104 C178 107, 190 105, 196 100 C188 100, 178 101, 168 100 Z" fill="#FCF0DC"/>
+      <!-- Eye -->
+      <circle cx="184" cy="89" r="3.6" fill="#241209"/>
+      <circle cx="185.2" cy="87.8" r="1.2" fill="#FFF9EE"/>
+      <!-- Cheek -->
+      <ellipse cx="177" cy="96" rx="4" ry="2.5" fill="#F28B82" opacity="0.65"/>
+      <!-- Smile -->
+      <path d="M190 96 C193 98, 197 97, 199 95" stroke="#2D5E46" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Shell & Belly -->
+    <g id="turtle-shell" style="transform-origin: 110px 96px;">
+      <!-- Belly -->
+      <path d="M62 110 C82 126, 134 126, 156 108 L152 98 L66 100 Z" fill="#FCF0DC"/>
+      <!-- Dome Shell -->
+      <path d="M56 104 C62 66, 98 52, 134 64 C152 70, 162 86, 158 102 C142 112, 82 114, 56 104 Z" fill="url(#turtle-shell-grad)" stroke="#244C38" stroke-width="2.2"/>
+      <!-- Shell Rim -->
+      <path d="M56 102 C84 112, 138 110, 158 100" stroke="#8FD19E" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- Hexagonal Scute Patterns -->
+      <polygon points="104,64 120,66 126,80 112,90 96,86 94,72" fill="#8FD19E" opacity="0.42" stroke="#244C38" stroke-width="1.5"/>
+      <polygon points="78,74 92,72 95,86 82,94 68,88" fill="#8FD19E" opacity="0.32" stroke="#244C38" stroke-width="1.5"/>
+      <polygon points="122,68 138,72 146,86 132,94 126,80" fill="#8FD19E" opacity="0.32" stroke="#244C38" stroke-width="1.5"/>
+    </g>
+
+    <!-- Front Flipper Left (near, paddles in figure-8 / arc) -->
+    <g id="turtle-flipper-front-l" style="transform-origin: 136px 104px;">
+      <path d="M136 102 C148 118, 158 144, 150 156 C144 162, 134 152, 126 134 C120 120, 124 106, 136 102 Z" fill="url(#turtle-skin-grad)" stroke="#3B6E52" stroke-width="1.6"/>
+      <!-- Flipper spots -->
+      <circle cx="139" cy="128" r="2.5" fill="#4E9A76" opacity="0.6"/>
+      <circle cx="144" cy="140" r="2" fill="#4E9A76" opacity="0.6"/>
+    </g>
+  </g>
+</svg>
+          <span class="creature-badge" aria-hidden="true">✓</span>
+        </button>
+
+        <button type="button" class="creature-hotspot hotspot-clownfish" data-creature="clownfish" aria-label="Clownfish — Tap to read wish">
+          <svg id="creature-clownfish-svg" class="creature-svg creature-clownfish" viewBox="0 0 180 140" width="180" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clownfish">
+  <defs>
+    <linearGradient id="fish-orange-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8E3C"/>
+      <stop offset="100%" stop-color="#F86C18"/>
+    </linearGradient>
+  </defs>
+
+  <g id="fish-root" style="transform-origin: 95px 72px;">
+    <!-- Tail Fin (swishes side-to-side) -->
+    <g id="fish-tail" style="transform-origin: 54px 72px;">
+      <path d="M56 72 C40 52, 22 46, 20 58 C18 68, 24 72, 24 72 C24 72, 18 76, 20 86 C22 98, 40 92, 56 72 Z" fill="url(#fish-orange-grad)" stroke="#241209" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M27 56 C24 66, 24 78, 27 88" stroke="#FFFDF8" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Top Dorsal Fin -->
+    <g id="fish-fin-dorsal" style="transform-origin: 96px 46px;">
+      <path d="M74 48 C80 30, 98 28, 108 42 C112 34, 124 34, 126 48 Z" fill="url(#fish-orange-grad)" stroke="#241209" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+
+    <!-- Main Body -->
+    <g id="fish-body" style="transform-origin: 95px 72px;">
+      <path d="M52 72 C56 46, 94 38, 128 48 C148 54, 158 64, 158 72 C158 80, 148 92, 126 96 C92 104, 56 96, 52 72 Z" fill="url(#fish-orange-grad)" stroke="#241209" stroke-width="2.2"/>
+
+      <!-- White Band 1 (Head) -->
+      <path d="M122 47 C118 62, 118 82, 122 96 L132 94 C128 80, 128 62, 132 49 Z" fill="#FFFDF8" stroke="#241209" stroke-width="2"/>
+
+      <!-- White Band 2 (Mid) -->
+      <path d="M88 43 C84 60, 84 82, 88 99 L99 98 C95 82, 95 60, 99 43 Z" fill="#FFFDF8" stroke="#241209" stroke-width="2"/>
+
+      <!-- White Band 3 (Tail base) -->
+      <path d="M60 57 C57 67, 57 77, 60 87 L67 91 C64 78, 64 66, 67 53 Z" fill="#FFFDF8" stroke="#241209" stroke-width="1.8"/>
+
+      <!-- Eye -->
+      <circle cx="141" cy="66" r="5" fill="#FFFDF8"/>
+      <circle cx="142" cy="66" r="3" fill="#241209"/>
+      <circle cx="143" cy="64.8" r="1.1" fill="#FFFDF8"/>
+
+      <!-- Cheek & Smile -->
+      <ellipse cx="136" cy="75" rx="3.8" ry="2.4" fill="#F28B82" opacity="0.7"/>
+      <path d="M148 76 C152 78, 155 77, 157 74" stroke="#241209" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </g>
+
+    <!-- Pectoral Side Fin (flutters rapidly) -->
+    <g id="fish-fin-pectoral" style="transform-origin: 116px 78px;">
+      <path d="M116 76 C104 78, 96 86, 100 94 C104 100, 116 94, 120 82 Z" fill="#FF9F52" stroke="#241209" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
+          <span class="creature-badge" aria-hidden="true">✓</span>
+        </button>
+
+        <button type="button" class="creature-hotspot hotspot-octopus" data-creature="octopus" aria-label="Baby Octopus — Tap to read wish">
+          <svg id="creature-octopus-svg" class="creature-svg creature-octopus" viewBox="0 0 180 180" width="180" height="180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Baby Octopus">
+  <defs>
+    <radialGradient id="octo-head-grad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFA6A6"/>
+      <stop offset="100%" stop-color="#F2727D"/>
+    </radialGradient>
+  </defs>
+
+  <g id="octo-root" style="transform-origin: 90px 90px;">
+    <!-- Back Tentacles -->
+    <g id="octo-tentacle-1" style="transform-origin: 60px 112px;">
+      <path d="M62 112 C48 124, 34 128, 30 140 C27 148, 36 152, 42 145 C48 138, 56 128, 68 118 Z" fill="#D95B66"/>
+    </g>
+    <g id="octo-tentacle-2" style="transform-origin: 120px 112px;">
+      <path d="M118 112 C132 124, 146 128, 150 140 C153 148, 144 152, 138 145 C132 138, 124 128, 112 118 Z" fill="#D95B66"/>
+    </g>
+
+    <!-- Front Tentacles (4 distinct animated arms) -->
+    <g id="octo-tentacle-3" style="transform-origin: 68px 114px;">
+      <path d="M68 112 C56 128, 44 146, 52 156 C58 162, 66 154, 66 144 C66 134, 72 124, 76 116 Z" fill="#F2727D"/>
+      <circle cx="56" cy="148" r="2.2" fill="#FFD6D6"/>
+      <circle cx="60" cy="138" r="2.2" fill="#FFD6D6"/>
+    </g>
+    <g id="octo-tentacle-4" style="transform-origin: 84px 116px;">
+      <path d="M84 114 C78 132, 74 150, 82 158 C88 163, 94 154, 92 142 C90 132, 90 122, 91 116 Z" fill="#FA8993"/>
+      <circle cx="83" cy="150" r="2.2" fill="#FFD6D6"/>
+      <circle cx="84" cy="140" r="2.2" fill="#FFD6D6"/>
+    </g>
+    <g id="octo-tentacle-5" style="transform-origin: 98px 116px;">
+      <path d="M98 114 C104 132, 108 150, 100 158 C94 163, 88 154, 90 142 C92 132, 92 122, 91 116 Z" fill="#FA8993"/>
+      <circle cx="99" cy="150" r="2.2" fill="#FFD6D6"/>
+      <circle cx="98" cy="140" r="2.2" fill="#FFD6D6"/>
+    </g>
+    <g id="octo-tentacle-6" style="transform-origin: 112px 114px;">
+      <path d="M112 112 C124 128, 136 146, 128 156 C122 162, 114 154, 114 144 C114 134, 108 124, 104 116 Z" fill="#F2727D"/>
+      <circle cx="124" cy="148" r="2.2" fill="#FFD6D6"/>
+      <circle cx="120" cy="138" r="2.2" fill="#FFD6D6"/>
+    </g>
+
+    <!-- Octopus Head / Mantle -->
+    <g id="octo-head" style="transform-origin: 90px 84px;">
+      <path d="M46 82 C44 48, 66 32, 90 32 C114 32, 136 48, 134 82 C133 106, 116 118, 90 118 C64 118, 47 106, 46 82 Z" fill="url(#octo-head-grad)"/>
+      <!-- Cute spots -->
+      <circle cx="68" cy="48" r="5" fill="#FFD6D6" opacity="0.45"/>
+      <circle cx="80" cy="42" r="3" fill="#FFD6D6" opacity="0.45"/>
+      <!-- Big Cute Eyes -->
+      <circle cx="72" cy="84" r="6" fill="#241209"/>
+      <circle cx="108" cy="84" r="6" fill="#241209"/>
+      <circle cx="74" cy="82" r="2.1" fill="#FFF9EE"/>
+      <circle cx="110" cy="82" r="2.1" fill="#FFF9EE"/>
+      <!-- Shy Blush -->
+      <ellipse cx="62" cy="94" rx="6" ry="3.6" fill="#EC6058" opacity="0.65"/>
+      <ellipse cx="118" cy="94" rx="6" ry="3.6" fill="#EC6058" opacity="0.65"/>
+      <!-- Tiny O-mouth / smile -->
+      <path d="M86 94 C88 97, 92 97, 94 94" stroke="#5A1C24" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>
+          <span class="creature-badge" aria-hidden="true">✓</span>
+        </button>
+      </div>
+
+      <!-- Speech Bubble Card -->
+      <div id="creature-bubble" class="cream-card creature-bubble" role="dialog" aria-modal="false" aria-labelledby="bubble-name" aria-hidden="true">
+        <div class="bubble-header">
+          <h2 id="bubble-name" class="bubble-name"></h2>
+          <button id="bubble-close" type="button" class="bubble-close" aria-label="Close wish">&times;</button>
+        </div>
+        <p id="bubble-wish" class="bubble-wish"></p>
+      </div>
+
+      <div class="scene3-footer">
+        <button id="btn-to-finale" type="button" class="cta-btn">Dive Deeper (0/4)</button>
+      </div>
+    </section>
+
+    <!-- Scene 4: The Finale (Cake & Wish) -->
+    <section id="scene-4" class="scene scene-4" aria-labelledby="finale-title" aria-hidden="true">
+      <div class="cream-card finale-header">
+        <h2 id="finale-title" class="finale-title">Here it is... Your Deep-Sea Birthday Cake!</h2>
+        <p id="finale-subtitle" class="finale-subtitle">Close your eyes, make a wish, and blow out the candle.</p>
+      </div>
+
+      <div id="cake-wrapper" class="cake-wrapper" aria-hidden="true">
+        <svg id="cake-svg" class="cake-svg state-lit" viewBox="0 0 240 240" width="240" height="240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glowing Deep-Sea Birthday Cake">
+  <defs>
+    <radialGradient id="cake-aura-grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD470" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#7AE8E0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#7AE8E0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cake-body-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF9EE"/>
+      <stop offset="100%" stop-color="#F5E4C8"/>
+    </linearGradient>
+    <linearGradient id="cake-icing-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFAE82"/>
+      <stop offset="100%" stop-color="#F86C18"/>
+    </linearGradient>
+    <radialGradient id="flame-outer-grad" cx="50%" cy="65%" r="55%">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="65%" stop-color="#FF7B1C"/>
+      <stop offset="100%" stop-color="#F86C18" stop-opacity="0.85"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Bioluminescent Underwater Glow Aura -->
+  <g id="cake-glow-aura" style="transform-origin: 120px 130px;">
+    <circle cx="120" cy="128" r="98" fill="url(#cake-aura-grad)"/>
+  </g>
+
+  <!-- Cake Plate / Shell Pedestal -->
+  <g id="cake-base" style="transform-origin: 120px 190px;">
+    <ellipse cx="120" cy="192" rx="76" ry="15" fill="#7AE8E0" opacity="0.35"/>
+    <ellipse cx="120" cy="189" rx="68" ry="12" fill="#FCF0DC" stroke="#482814" stroke-width="2.5"/>
+
+    <!-- Bottom Tier -->
+    <rect x="64" y="142" width="112" height="44" rx="12" fill="url(#cake-body-grad)" stroke="#482814" stroke-width="2.5"/>
+    <!-- Bottom Tier Icing Drips -->
+    <path d="M64 146 C64 139, 176 139, 176 146 L176 158 C170 165, 162 154, 154 162 C146 168, 138 154, 128 162 C118 169, 110 155, 100 162 C90 169, 82 155, 74 161 C68 165, 64 159, 64 155 Z" fill="url(#cake-icing-grad)" stroke="#482814" stroke-width="2"/>
+    <!-- Pearl decorations -->
+    <circle cx="80" cy="176" r="3.5" fill="#7AE8E0"/>
+    <circle cx="100" cy="178" r="3.5" fill="#FFE066"/>
+    <circle cx="120" cy="176" r="3.5" fill="#7AE8E0"/>
+    <circle cx="140" cy="178" r="3.5" fill="#FFE066"/>
+    <circle cx="160" cy="176" r="3.5" fill="#7AE8E0"/>
+
+    <!-- Top Tier -->
+    <rect x="82" y="106" width="76" height="36" rx="10" fill="url(#cake-body-grad)" stroke="#482814" stroke-width="2.5"/>
+    <!-- Top Tier Icing Drips -->
+    <path d="M82 110 C82 103, 158 103, 158 110 L158 121 C152 127, 144 117, 136 123 C128 128, 120 117, 112 123 C104 128, 96 118, 88 123 C84 126, 82 122, 82 118 Z" fill="url(#cake-icing-grad)" stroke="#482814" stroke-width="2"/>
+    <!-- Tiny Starfish & Shell accents -->
+    <circle cx="98" cy="133" r="2.8" fill="#7AE8E0"/>
+    <circle cx="120" cy="134" r="2.8" fill="#FFE066"/>
+    <circle cx="142" cy="133" r="2.8" fill="#7AE8E0"/>
+  </g>
+
+  <!-- 3 Birthday Candles -->
+  <g id="cake-candles">
+    <!-- Left Candle -->
+    <rect x="97" y="79" width="8" height="26" rx="3" fill="#7AE8E0" stroke="#482814" stroke-width="1.8"/>
+    <path d="M97 86 L105 83 M97 94 L105 91 M97 101 L105 98" stroke="#FFF9EE" stroke-width="1.8"/>
+    <line x1="101" y1="79" x2="101" y2="74" stroke="#482814" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Center Candle (Taller) -->
+    <rect x="115" y="71" width="10" height="34" rx="3.5" fill="#F4AC20" stroke="#482814" stroke-width="1.8"/>
+    <path d="M115 79 L125 75 M115 88 L125 84 M115 97 L125 93" stroke="#FFF9EE" stroke-width="2"/>
+    <line x1="120" y1="71" x2="120" y2="65" stroke="#482814" stroke-width="1.8" stroke-linecap="round"/>
+
+    <!-- Right Candle -->
+    <rect x="135" y="79" width="8" height="26" rx="3" fill="#E0C3FC" stroke="#482814" stroke-width="1.8"/>
+    <path d="M135 86 L143 83 M135 94 L143 91 M135 101 L143 98" stroke="#FFF9EE" stroke-width="1.8"/>
+    <line x1="139" y1="79" x2="139" y2="74" stroke="#482814" stroke-width="1.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Candle Flames (Separate Layer for flickering / extinguished) -->
+  <g id="cake-flame">
+    <!-- Left Flame -->
+    <g class="flame-unit flame-left" style="transform-origin: 101px 74px;">
+      <path class="flame-outer" d="M101 57 C106 64, 107 72, 101 74 C95 72, 96 64, 101 57 Z" fill="url(#flame-outer-grad)"/>
+      <path class="flame-inner" d="M101 63 C103.5 67, 104 71.5, 101 73 C98 71.5, 98.5 67, 101 63 Z" fill="#FFF7B2"/>
+    </g>
+    <!-- Center Flame -->
+    <g class="flame-unit flame-center" style="transform-origin: 120px 65px;">
+      <path class="flame-outer" d="M120 44 C126.5 52, 127.5 62, 120 65 C112.5 62, 113.5 52, 120 44 Z" fill="url(#flame-outer-grad)"/>
+      <path class="flame-inner" d="M120 51 C123 56, 123.5 61.5, 120 63.5 C116.5 61.5, 117 56, 120 51 Z" fill="#FFF7B2"/>
+    </g>
+    <!-- Right Flame -->
+    <g class="flame-unit flame-right" style="transform-origin: 139px 74px;">
+      <path class="flame-outer" d="M139 57 C144 64, 145 72, 139 74 C133 72, 134 64, 139 57 Z" fill="url(#flame-outer-grad)"/>
+      <path class="flame-inner" d="M139 63 C141.5 67, 142 71.5, 139 73 C136 71.5, 136.5 67, 139 63 Z" fill="#FFF7B2"/>
+    </g>
+  </g>
+
+  <!-- Underwater Smoke Bubbles (shown when extinguished) -->
+  <g id="cake-smoke-bubbles" opacity="0">
+    <circle class="smoke-bubble sb-1" cx="101" cy="66" r="3.5" fill="#A8E2FA" fill-opacity="0.35" stroke="#D8F4FF" stroke-width="1.2"/>
+    <circle class="smoke-bubble sb-2" cx="120" cy="56" r="4.5" fill="#A8E2FA" fill-opacity="0.35" stroke="#D8F4FF" stroke-width="1.2"/>
+    <circle class="smoke-bubble sb-3" cx="139" cy="66" r="3.5" fill="#A8E2FA" fill-opacity="0.35" stroke="#D8F4FF" stroke-width="1.2"/>
+    <circle class="smoke-bubble sb-4" cx="114" cy="46" r="2.8" fill="#A8E2FA" fill-opacity="0.3" stroke="#D8F4FF" stroke-width="1"/>
+    <circle class="smoke-bubble sb-5" cx="126" cy="42" r="3.2" fill="#A8E2FA" fill-opacity="0.3" stroke="#D8F4FF" stroke-width="1"/>
+  </g>
+</svg>
+      </div>
+
+      <!-- Hold-to-Blow Controls -->
+      <div id="blow-controls" class="blow-controls">
+        <div id="blow-ring-wrap" class="blow-ring-wrap">
+          <button id="btn-blow" type="button" class="blow-btn" aria-label="Hold to Blow">
+            Hold to<br />Blow
+          </button>
+          <svg class="blow-progress-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="blow-ring-track" cx="60" cy="60" r="52" />
+            <circle id="blow-ring-fill" class="blow-ring-fill" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73" />
+          </svg>
+        </div>
+        <p id="blow-hint" class="blow-hint" aria-live="polite">Press and hold until the ring fills up</p>
+      </div>
+
+      <!-- Wish Card (Shown after 100%) -->
+      <div id="wish-card" class="cream-card wish-card is-hidden">
+        <label id="wish-label" for="wish-input" class="wish-label">My Birthday Wish This Year</label>
+        <textarea id="wish-input" class="wish-input" rows="2" placeholder="Type a wish you want to come true..."></textarea>
+        <p id="wish-hint" class="wish-hint">All done? Take a screenshot to keep this moment!</p>
+        <div class="wish-actions">
+          <button id="btn-screenshot-mode" type="button" class="secondary-btn">Hide Buttons for Screenshot</button>
+          <button id="btn-replay" type="button" class="cta-btn">Dive Again</button>
+        </div>
+      </div>
+
+      <button id="btn-restore-ui" type="button" class="restore-ui-btn">Show Buttons</button>
+    </section>
+  </main>
+</body>
+</html>
