@@ -1650,30 +1650,28 @@ body {
 
 /* ==========================================================================
    Letter proportion: taller, less wide (closer to a 3:4 paper).
-   Portrait: the letter cannot grow upward (face and cake must stay visible),
-     so it gets narrower instead; the text wraps more and the card reads taller.
+   Portrait: unchanged. It cannot grow upward (face and cake must stay visible),
+     and a narrower card wrapped the buttons onto two rows (checked live at 390x844).
    Desktop / larger landscape: a minimum height of ~4/3 of the width; the body
      fills the extra space and the buttons sit at the bottom like a real letter.
    844x390: no spare height, unchanged.
    ========================================================================== */
-@media (orientation: portrait) {
-  .letter-paper {
-    width: min(330px, calc(100% - 40px));
-  }
-}
-
-@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
-  .letter-paper {
-    width: min(380px, calc(100% - 48px));
-  }
-}
-
 @media (orientation: landscape) and (min-height: 501px) {
   .letter-paper {
     width: min(400px, calc(50% - 28px));
-    min-height: min(540px, calc(100dvh - 120px));
+    min-height: min(500px, calc(100dvh - 120px));
   }
+  /* Text block centred in the extra height (no empty gap under the sign-off) */
   .letter-body {
     max-height: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    justify-content: safe center;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+  .letter-heading {
+    margin-top: 6px;
   }
 }
