@@ -1,8 +1,8 @@
 /* HBD BOSS — site settings. Change values here, not in app.js. */
 window.HBD_CONFIG = {
-  // Reveal instant: 00:00 on 2 Dec 2026, Asia/Bangkok (UTC+07:00).
-  // Compared against the visitor's own clock, so it opens at the same instant everywhere.
-  revealAt: '2026-12-02T00:00:00+07:00',
+  // Reveal instant: temporarily set to past so countdown is skipped for testing.
+  // Original launch time: '2026-12-02T00:00:00+07:00' (restore before final deploy).
+  revealAt: '2026-12-01T00:00:00+07:00',
 
   // Timezone used to read a ?now= value that has no offset (e.g. ?now=2026-12-02T00:00).
   testTimezoneOffset: '+07:00',
