@@ -1,43 +1,33 @@
 /* ==========================================================================
-   Freedive to Your Wish — Main Stylesheet
+   Freedive to Your Wish (Minimal v3 — Pixar 3D)
    ========================================================================== */
 
 :root {
-  /* UI Cards, Buttons & Typography (Warm Cream & Dark Cocoa) */
+  --bg-teal-top: #103050;
+  --bg-teal-mid: #0C4060;
+  --bg-teal-bottom: #08243C;
+  --outer-frame-navy: linear-gradient(180deg, #1C2458 0%, #0E1438 100%);
+
   --ui-cream-bg: #FCF0DC;
   --ui-cream-highlight: #FFF9EE;
   --ui-cream-surface: #F5E4C8;
   --ui-cocoa-ink: #482814;
   --ui-cocoa-muted: #6E472B;
   --ui-cocoa-border: #341C10;
-  --ui-cocoa-shadow: #241209;
   --ui-btn-gold: #F4AC20;
   --ui-btn-gold-hover: #FFBE3B;
   --ui-btn-gold-shadow: #B87808;
-  --ui-btn-orange: #F86C18;
-  --ui-btn-orange-hover: #FF8234;
-  --ui-btn-orange-shadow: #B84208;
 
-  /* Sparkles & Bioluminescence */
-  --fx-star-gold: #F4AC20;
-  --fx-star-pale: #E8C07C;
   --fx-glow-aqua: #7AE8E0;
-  --fx-candle-flame: #FFE066;
+  --fx-candle-yellow: #FFE066;
+  --fx-candle-orange: #FF7B1C;
 
-  /* Fonts */
-  --font-display: 'Mali', 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
-  --font-body: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Mali', system-ui, sans-serif;
+  --font-body: 'Nunito', 'Prompt', system-ui, sans-serif;
 
-  /* Spacing & Radius */
-  --radius-card: 24px;
-  --radius-bubble: 20px;
-  --radius-input: 16px;
-  --radius-pill: 9999px;
-
-  /* Shadows */
   --card-shadow: inset 0 3px 0 var(--ui-cream-highlight),
     0 6px 0 var(--ui-cocoa-border),
-    0 12px 24px rgba(4, 14, 32, 0.45);
+    0 12px 28px rgba(4, 14, 32, 0.45);
   --btn-gold-shadow: inset 0 2px 0 #FFE28A,
     0 5px 0 var(--ui-btn-gold-shadow),
     0 8px 16px rgba(4, 14, 32, 0.35);
@@ -57,7 +47,7 @@ body {
   height: 100%;
   font-family: var(--font-body);
   color: var(--ui-cocoa-ink);
-  background: linear-gradient(180deg, #1C2458 0%, #0E1438 100%);
+  background: var(--outer-frame-navy);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -68,26 +58,13 @@ body {
   justify-content: center;
 }
 
-/* Focus Accessibility */
 :focus-visible {
   outline: 3px solid var(--ui-btn-gold);
   outline-offset: 4px;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* ==========================================================================
-   Stage & Ocean Depth Backgrounds
+   Stage, Deep Teal Backdrop & Volumetric Light Beams
    ========================================================================== */
 
 .stage {
@@ -96,159 +73,82 @@ body {
   max-width: 480px;
   height: 100dvh;
   overflow: hidden;
-  background: #1B6E8C;
-  transition: background 1.1s ease;
-}
-
-.ocean-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  transition: opacity 1s ease;
+  display: flex;
+  flex-direction: column;
 }
 
 .ocean-bg {
-  z-index: 0;
-  background: linear-gradient(180deg, #3AA0B8 0%, #1B6E8C 52%, #104C70 100%);
-  transition: background 1.1s ease;
-}
-
-.stage.scene-1 .ocean-bg {
-  background: linear-gradient(180deg, #3AA0B8 0%, #1B6E8C 52%, #104C70 100%);
-}
-.stage.scene-2 .ocean-bg {
-  background: linear-gradient(180deg, #165A78 0%, #104060 52%, #0C3050 100%);
-}
-.stage.scene-3 .ocean-bg {
-  background: linear-gradient(180deg, #103858 0%, #0C2C4A 52%, #081E38 100%);
-}
-.stage.scene-4 .ocean-bg {
-  background: linear-gradient(180deg, #0A223D 0%, #071830 52%, #040E20 100%);
-}
-
-/* Light rays / caustics */
-.sun-rays {
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 80% 40% at 50% -5%, rgba(158, 232, 240, 0.3), transparent 70%),
-    linear-gradient(115deg, transparent 20%, rgba(158, 232, 240, 0.14) 32%, transparent 45%),
-    linear-gradient(108deg, transparent 52%, rgba(94, 194, 214, 0.12) 63%, transparent 76%);
-  opacity: 0.9;
-}
-
-.stage.scene-2 .sun-rays { opacity: 0.5; }
-.stage.scene-3 .sun-rays { opacity: 0.22; }
-.stage.scene-4 .sun-rays { opacity: 0.08; }
-
-/* Water surface line (Scene 1) */
-.water-surface {
   position: absolute;
-  left: -5%;
-  right: -5%;
-  top: 43%;
-  height: 60%;
-  z-index: 2;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(180deg, var(--bg-teal-top) 0%, var(--bg-teal-mid) 52%, var(--bg-teal-bottom) 100%);
   pointer-events: none;
-  border-top: 3px solid rgba(216, 244, 255, 0.72);
-  border-radius: 50% 50% 0 0 / 16px 16px 0 0;
-  background: linear-gradient(180deg, rgba(16, 76, 112, 0.26) 0%, rgba(10, 34, 61, 0.18) 100%);
-  box-shadow: 0 -6px 18px rgba(158, 232, 240, 0.25);
-  transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease;
-  animation: water-wave 4.5s ease-in-out infinite;
 }
 
-.stage:not(.scene-1) .water-surface {
-  transform: translateY(-110%);
-  opacity: 0;
+.light-beams {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
 
-@keyframes water-wave {
-  0%, 100% { transform: translateY(0px) scaleX(1); }
-  50% { transform: translateY(4px) scaleX(1.015); }
+.light-beam {
+  position: absolute;
+  top: -25%;
+  width: 38%;
+  height: 145%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 212, 128, 0.16) 0%,
+    rgba(122, 232, 224, 0.06) 48%,
+    transparent 80%
+  );
+  filter: blur(24px);
+  mix-blend-mode: screen;
+  transform: rotate(-22deg);
+  transform-origin: top center;
 }
 
-/* Particle Canvas */
+.beam-1 { left: 4%; opacity: 0.95; }
+.beam-2 { left: 32%; width: 26%; opacity: 0.72; }
+.beam-3 { left: 60%; width: 22%; opacity: 0.55; }
+
 .fx-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 3;
+  z-index: 2;
   pointer-events: none;
 }
 
 /* ==========================================================================
-   HUD (Depth Meter, Wish Counter, Sound Toggle)
+   Sound Toggle & Screenshot Mode Controls
    ========================================================================== */
 
-.hud {
+.sound-btn {
   position: absolute;
   top: max(12px, env(safe-area-inset-top));
-  left: 14px;
   right: 14px;
   z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-
-.hud-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.hud-pill {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  background: rgba(12, 34, 58, 0.72);
-  border: 2px solid rgba(122, 232, 224, 0.4);
-  color: var(--ui-cream-highlight);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  backdrop-filter: blur(6px);
-  box-shadow: 0 3px 10px rgba(4, 14, 32, 0.35);
-}
-
-.hud-pill.is-hidden {
-  display: none;
-}
-
-.hud-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--fx-glow-aqua);
-  box-shadow: 0 0 8px var(--fx-glow-aqua);
-}
-
-.sound-btn {
-  pointer-events: auto;
   min-width: 48px;
   min-height: 48px;
-  padding: 0 12px;
-  border-radius: var(--radius-pill);
+  padding: 0 14px;
+  border-radius: 9999px;
   border: 3px solid var(--ui-cocoa-border);
   background: var(--ui-cream-bg);
   color: var(--ui-cocoa-ink);
   font-family: var(--font-body);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   cursor: pointer;
   box-shadow: inset 0 2px 0 var(--ui-cream-highlight), 0 4px 0 var(--ui-cocoa-border);
-  transition: transform 0.15s ease, background 0.15s ease;
+  transition: transform 0.15s ease, background 0.15s ease, opacity 0.25s ease;
 }
 
 .sound-btn:hover {
@@ -265,519 +165,299 @@ body {
 .sound-btn[aria-pressed="false"] .sound-label-off { display: none; }
 
 /* ==========================================================================
-   Persistent Character Layer (Freediver & Manta)
+   2-Part Single Page Showcase (Mobile Portrait Base: 390x844)
    ========================================================================== */
 
-.character-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  pointer-events: none;
-}
-
-.diver-wrapper {
-  position: absolute;
-  left: 50%;
-  top: 41%;
-  width: 148px;
-  height: 222px;
-  transform: translate(-50%, -50%);
-  transition: left 1s ease, top 1s ease, transform 1s ease, opacity 0.6s ease;
-}
-
-.freediver-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-/* Scene 2: Diver swims behind/below Manta */
-.stage.scene-2 .diver-wrapper {
-  left: 32%;
-  top: 56%;
-  width: 136px;
-  height: 204px;
-}
-
-/* Scene 3: Diver hovers at lower-left */
-.stage.scene-3 .diver-wrapper {
-  left: 20%;
-  top: 76%;
-  width: 112px;
-  height: 168px;
-  opacity: 0.9;
-}
-
-/* Scene 4: Diver faces the glowing cake */
-.stage.scene-4 .diver-wrapper {
-  left: 24%;
-  top: 44%;
-  width: 126px;
-  height: 189px;
-}
-
-.manta-wrapper {
-  position: absolute;
-  left: 125%;
-  top: 28%;
-  width: 196px;
-  height: 122px;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  transition: left 1.2s cubic-bezier(0.22, 1, 0.36, 1),
-    top 1.1s ease,
-    width 0.9s ease,
-    height 0.9s ease,
-    opacity 0.8s ease;
-}
-
-.manta-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.stage.scene-2 .manta-wrapper {
-  left: 68%;
-  top: 34%;
-  opacity: 1;
-}
-
-.stage.scene-3 .manta-wrapper {
-  left: 82%;
-  top: 22%;
-  width: 140px;
-  height: 88px;
-  opacity: 0.72;
-}
-
-.stage.scene-4 .manta-wrapper {
-  left: 78%;
-  top: 26%;
-  width: 152px;
-  height: 95px;
-  opacity: 0.88;
-}
-
-/* ==========================================================================
-   Shared Card & Button Components (Warm Cream & Dark Cocoa)
-   ========================================================================== */
-
-.cream-card {
-  background: var(--ui-cream-bg);
-  border: 3px solid var(--ui-cocoa-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--card-shadow);
-  color: var(--ui-cocoa-ink);
-  padding: 18px 20px;
-}
-
-.cta-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 180px;
-  min-height: 54px;
-  padding: 12px 28px;
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--ui-cocoa-border);
-  background: var(--ui-btn-gold);
-  color: var(--ui-cocoa-border);
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 700;
-  line-height: 1.2;
-  cursor: pointer;
-  box-shadow: var(--btn-gold-shadow);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, opacity 0.25s ease;
-}
-
-.cta-btn:hover:not(:disabled) {
-  background: var(--ui-btn-gold-hover);
-  transform: translateY(-2px);
-  box-shadow: inset 0 2px 0 #FFE28A, 0 7px 0 var(--ui-btn-gold-shadow), 0 12px 20px rgba(4, 14, 32, 0.4);
-}
-
-.cta-btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: inset 0 2px 0 #FFE28A, 0 2px 0 var(--ui-btn-gold-shadow);
-}
-
-.cta-btn:disabled {
-  opacity: 0.65;
-  pointer-events: none;
-}
-
-.secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  border: 3px solid var(--ui-cocoa-border);
-  background: var(--ui-cream-bg);
-  color: var(--ui-cocoa-ink);
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: inset 0 2px 0 var(--ui-cream-highlight), 0 4px 0 var(--ui-cocoa-border);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.secondary-btn:hover {
-  background: var(--ui-cream-highlight);
-  transform: translateY(-1px);
-}
-
-.secondary-btn:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 2px 0 var(--ui-cream-highlight), 0 2px 0 var(--ui-cocoa-border);
-}
-
-/* ==========================================================================
-   Scene Containers
-   ========================================================================== */
-
-.scene {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: 72px 18px max(24px, env(safe-area-inset-bottom));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.55s ease;
-}
-
-.scene.is-active {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* ==========================================================================
-   Scene 1: Intro (Surface)
-   ========================================================================== */
-
-.intro-card {
-  width: 100%;
-  max-width: 400px;
-  text-align: center;
-}
-
-.intro-title {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--ui-cocoa-ink);
-}
-
-.intro-subtitle {
-  margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--ui-btn-orange);
-}
-
-.intro-tagline {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.55;
-  color: var(--ui-cocoa-muted);
-}
-
-.scene-1-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-/* ==========================================================================
-   Scene 2: The Guide (Manta)
-   ========================================================================== */
-
-.scene-2 {
-  justify-content: flex-end;
-}
-
-.guide-card {
-  width: 100%;
-  max-width: 420px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 12px;
-}
-
-.guide-greeting {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  color: var(--ui-cocoa-ink);
-}
-
-.guide-text {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.55;
-  color: var(--ui-cocoa-muted);
-}
-
-/* ==========================================================================
-   Scene 3: Sea Creatures (4 Hotspots & Speech Bubble)
-   ========================================================================== */
-
-.scene-3 {
-  justify-content: space-between;
-  padding-top: 68px;
-}
-
-.scene3-instruction {
-  margin: 0;
-  padding: 8px 16px;
-  border-radius: var(--radius-pill);
-  background: rgba(12, 34, 58, 0.72);
-  border: 2px solid rgba(122, 232, 224, 0.35);
-  color: var(--ui-cream-highlight);
-  font-size: 0.875rem;
-  font-weight: 500;
-  text-align: center;
-  backdrop-filter: blur(6px);
-}
-
-.creatures-stage {
+.showcase {
   position: relative;
-  width: 100%;
-  flex: 1;
-  min-height: 300px;
-}
-
-.creature-hotspot {
-  position: absolute;
-  min-width: 48px;
-  min-height: 48px;
-  width: 106px;
-  height: 106px;
-  padding: 6px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform: translate(-50%, -50%);
-  transition: transform 0.22s ease;
-}
-
-.creature-hotspot::before {
-  content: '';
-  position: absolute;
-  inset: 6px;
-  border-radius: 50%;
-  border: 2px dashed rgba(122, 232, 224, 0.75);
-  box-shadow: 0 0 16px rgba(122, 232, 224, 0.3);
-  animation: hotspot-pulse 2.4s ease-in-out infinite;
-  pointer-events: none;
-}
-
-.creature-hotspot.is-read::before {
-  border-style: solid;
-  border-color: rgba(244, 172, 32, 0.75);
-  box-shadow: 0 0 12px rgba(244, 172, 32, 0.28);
-  animation: none;
-}
-
-.creature-hotspot:hover,
-.creature-hotspot:focus-visible {
-  transform: translate(-50%, -50%) scale(1.08);
-}
-
-.creature-hotspot svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-
-.creature-badge {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--ui-btn-gold);
-  border: 2px solid var(--ui-cocoa-border);
-  color: var(--ui-cocoa-border);
-  font-size: 0.75rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  pointer-events: none;
-}
-
-.creature-hotspot.is-read .creature-badge {
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Mobile Portrait zigzag positions */
-.hotspot-jellyfish { left: 26%; top: 20%; }
-.hotspot-turtle    { left: 72%; top: 34%; width: 118px; height: 106px; }
-.hotspot-clownfish { left: 28%; top: 58%; }
-.hotspot-octopus   { left: 73%; top: 72%; }
-
-@keyframes hotspot-pulse {
-  0%, 100% { transform: scale(0.95); opacity: 0.65; }
-  50% { transform: scale(1.06); opacity: 1; }
-}
-
-/* Speech Bubble Overlay */
-.creature-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: 92px;
-  transform: translateX(-50%) translateY(10px);
-  width: calc(100% - 24px);
-  max-width: 420px;
-  z-index: 25;
-  border-radius: var(--radius-bubble);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.creature-bubble.is-open {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
-}
-
-.bubble-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.bubble-name {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--ui-btn-orange);
-}
-
-.bubble-close {
-  min-width: 48px;
-  min-height: 48px;
-  margin: -10px -10px -6px 0;
-  border: none;
-  background: transparent;
-  color: var(--ui-cocoa-muted);
-  font-size: 1.5rem;
-  line-height: 1;
-  cursor: pointer;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bubble-close:hover {
-  color: var(--ui-cocoa-ink);
-  background: rgba(72, 40, 20, 0.08);
-}
-
-.bubble-wish {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.6;
-  color: var(--ui-cocoa-ink);
-}
-
-.scene3-footer {
-  z-index: 20;
-}
-
-/* ==========================================================================
-   Scene 4: The Finale (Cake, Hold-to-Blow, Wish Card)
-   ========================================================================== */
-
-.scene-4 {
-  justify-content: space-between;
-}
-
-.finale-header {
-  width: 100%;
-  max-width: 460px;
-  text-align: center;
-  padding: 14px 18px;
-}
-
-.finale-title {
-  margin: 0 0 4px;
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--ui-cocoa-ink);
-}
-
-.finale-subtitle {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--ui-cocoa-muted);
-}
-
-.cake-wrapper {
-  position: absolute;
-  left: 58%;
-  top: 47%;
-  width: 176px;
-  height: 176px;
-  transform: translate(-50%, -50%);
   z-index: 10;
-  pointer-events: none;
-  transition: top 0.6s ease, left 0.6s ease;
-}
-
-.cake-svg {
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* flex-start + auto margins (below) = even spacing when it fits,
+     and a fully scrollable column (nothing cut at the top) when it doesn't */
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 58px 18px max(16px, env(safe-area-inset-bottom));
 }
 
-/* Hold-to-Blow Controls */
-.blow-controls {
+.showcase > .part-greeting,
+.showcase > .part-cake {
+  flex-shrink: 0;
+  margin-block: auto;
+}
+
+.part-greeting,
+.part-cake {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  z-index: 20;
+}
+
+.character-stage,
+.cake-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.floor-glow {
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 82%;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(4, 14, 32, 0.48) 0%, rgba(122, 232, 224, 0.12) 48%, transparent 72%);
+  pointer-events: none;
+}
+
+.cake-glow {
+  background: radial-gradient(ellipse, rgba(4, 14, 32, 0.45) 0%, rgba(255, 212, 128, 0.16) 45%, transparent 72%);
+}
+
+.boss-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 185px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(4, 14, 32, 0.38));
+  animation: gentle-float 4.2s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Front-facing Blow Scene (boss-front-ready.png / boss-front-blow.png, 845x1175)
+   Both images share identical framing: the blow image sits exactly on top of
+   the ready image and is swapped instantly (no fade) while holding.
+   ========================================================================== */
+
+.cake-wrapper {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  --p: 0;          /* blow strength 0..1, set by blow-scene.js */
+  --lean: 0deg;    /* small sideways lean, set by blow-scene.js */
+}
+
+.scene-img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-height: 230px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 22px rgba(4, 14, 32, 0.45));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.scene-img--blow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  opacity: 0;
+}
+
+.cake-wrapper.is-blowing .scene-img--blow { opacity: 1; }
+.cake-wrapper.is-blowing .scene-img--ready { opacity: 0; }
+
+.blow-fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ==========================================================================
+   CSS Candle Flame & Smoke
+   Flame base at 49.44% / 44.8% of the front images (wick tip 49.44% / 44.09%).
+   Sized in % of the image so it scales with the picture.
+   ========================================================================== */
+
+.cake-flame {
+  position: absolute;
+  left: 49.44%;
+  top: 44.8%;
+  width: 3.8%;
+  min-width: 8px;
+  aspect-ratio: 2 / 3;
+  /* Blow: flatten + squash + small lean, stronger as --p rises */
+  transform: translate(-50%, -100%) rotate(var(--lean))
+    scaleY(calc(1 - 0.5 * var(--p))) scaleX(calc(1 + 0.3 * var(--p)));
+  transform-origin: center bottom;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.flame-body {
+  position: absolute;
+  inset: 0;
+  transform-origin: center bottom;
+}
+
+.flame-glow {
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 102, 0.55) 0%, rgba(255, 123, 28, 0.2) 55%, transparent 75%);
+  opacity: calc(1 - 0.4 * var(--p));
+  animation: flame-aura 1.4s ease-in-out infinite;
+}
+
+.flame-outer {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 66%;
+  height: 80%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(circle at 50% 65%, #FFE066 15%, #FF7B1C 85%);
+  box-shadow: 0 0 10px rgba(255, 180, 60, 0.85);
+}
+
+.flame-inner {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  width: 33%;
+  height: 42%;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: #FFFDF0;
+}
+
+/* Idle: gentle sway (<= 2.5Hz) */
+.cake-wrapper.state-lit .flame-body {
+  animation: flame-sway 0.9s ease-in-out infinite;
+}
+
+/* Holding: harder flicker; amplitude follows --p */
+.cake-wrapper.state-flickering .flame-body {
+  animation: flame-flicker 0.42s ease-in-out infinite;
+}
+
+/* Extinguished */
+.cake-wrapper.state-extinguished .cake-flame {
+  opacity: 0;
+}
+
+.cake-smoke {
+  position: absolute;
+  left: 49.44%;
+  top: 44.09%;
+  width: 6%;
+  aspect-ratio: 2 / 3;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cake-wrapper.state-extinguished .cake-smoke {
+  opacity: 1;
+}
+
+.smoke-puff {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(216, 244, 255, 0.6);
+  transform: translateX(-50%);
+  opacity: 0;
+}
+
+.cake-wrapper.state-extinguished .smoke-puff {
+  animation: smoke-rise 1.6s ease-out forwards;
+}
+.cake-wrapper.state-extinguished .puff-2 { animation-delay: 0.18s; width: 8px; height: 8px; }
+.cake-wrapper.state-extinguished .puff-3 { animation-delay: 0.34s; width: 5px; height: 5px; }
+
+@keyframes flame-sway {
+  0%, 100% { transform: rotate(-3deg) scaleY(1); }
+  50% { transform: rotate(3deg) scaleY(1.06); }
+}
+
+@keyframes flame-flicker {
+  0%, 100% {
+    transform: rotate(calc(-4deg - 8deg * var(--p))) scaleY(calc(1 - 0.18 * var(--p))) scaleX(calc(1 + 0.08 * var(--p)));
+  }
+  50% {
+    transform: rotate(calc(4deg + 6deg * var(--p))) scaleY(calc(1 - 0.35 * var(--p))) scaleX(calc(1 + 0.18 * var(--p)));
+  }
+}
+
+@keyframes flame-aura {
+  0%, 100% { transform: scale(0.94); opacity: 0.8; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@keyframes smoke-rise {
+  0% { transform: translate(-50%, 0px) scale(0.6); opacity: 0.85; }
+  100% { transform: translate(-30%, -30px) scale(1.6); opacity: 0; }
+}
+
+/* ==========================================================================
+   Warm Cream Cards & Buttons
+   ========================================================================== */
+
+.cream-card {
+  width: 100%;
+  max-width: 350px;
+  background: var(--ui-cream-bg);
+  border: 3px solid var(--ui-cocoa-border);
+  border-radius: 24px;
+  box-shadow: var(--card-shadow);
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.greeting-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ui-cocoa-ink);
+}
+
+.greeting-subtitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ui-cocoa-muted);
+}
+
+/* Hold-to-Blow Button & Ring */
+.blow-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .blow-controls.is-hidden {
@@ -786,8 +466,8 @@ body {
 
 .blow-ring-wrap {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 112px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -796,8 +476,8 @@ body {
 .blow-progress-svg {
   position: absolute;
   inset: 0;
-  width: 120px;
-  height: 120px;
+  width: 112px;
+  height: 112px;
   transform: rotate(-90deg);
   pointer-events: none;
 }
@@ -816,23 +496,26 @@ body {
   transition: stroke 0.2s ease;
 }
 
+.blow-ring-wrap.is-holding .blow-ring-fill {
+  stroke: var(--fx-candle-yellow);
+}
+
 .blow-btn {
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
+  width: 88px;
+  height: 88px;
+  border-radius: 9999px;
   border: 3px solid var(--ui-cocoa-border);
   background: var(--ui-btn-gold);
   color: var(--ui-cocoa-border);
   font-family: var(--font-display);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   font-weight: 700;
-  line-height: 1.25;
-  padding: 8px;
-  text-align: center;
+  line-height: 1.15;
+  padding: 6px;
   cursor: pointer;
-  box-shadow: inset 0 2px 0 #FFE28A, 0 5px 0 var(--ui-btn-gold-shadow), 0 8px 18px rgba(4, 14, 32, 0.45);
+  box-shadow: var(--btn-gold-shadow);
   transition: transform 0.12s ease, background 0.15s ease;
-  /* Critical mobile touch-hold protections */
+  /* Prevent mobile long-press context menu & text selection */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -841,37 +524,29 @@ body {
 
 .blow-btn:hover {
   background: var(--ui-btn-gold-hover);
+  transform: translateY(-2px);
 }
 
 .blow-btn.is-holding {
-  transform: scale(0.94);
-  background: #FFBE3B;
-}
-
-.blow-btn.is-holding ~ .blow-progress-svg .blow-ring-fill,
-.blow-ring-wrap.is-holding .blow-ring-fill {
-  stroke: var(--fx-candle-flame);
+  transform: scale(0.95);
+  background: var(--ui-btn-gold-hover);
 }
 
 .blow-hint {
   margin: 0;
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: rgba(12, 34, 58, 0.72);
-  color: var(--ui-cream-highlight);
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #D8F4FF;
   text-align: center;
 }
 
-/* Wish Card (after 100% blow) */
+/* Wish Card */
 .wish-card {
-  width: 100%;
-  max-width: 440px;
-  z-index: 22;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  text-align: left;
 }
 
 .wish-card.is-hidden {
@@ -887,16 +562,17 @@ body {
 
 .wish-input {
   width: 100%;
-  min-height: 76px;
+  min-height: 64px;
   resize: none;
-  padding: 10px 14px;
-  border-radius: var(--radius-input);
+  padding: 10px 12px;
+  border-radius: 16px;
   border: 2px solid var(--ui-cocoa-muted);
   background: var(--ui-cream-surface);
   color: var(--ui-cocoa-ink);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
@@ -906,7 +582,7 @@ body {
 
 .wish-input:focus {
   outline: none;
-  border-color: var(--ui-btn-orange);
+  border-color: #F86C18;
   border-width: 2.5px;
   background: var(--ui-cream-highlight);
 }
@@ -914,6 +590,7 @@ body {
 .wish-hint {
   margin: 0;
   font-size: 0.8125rem;
+  font-weight: 600;
   color: var(--ui-cocoa-muted);
   text-align: center;
 }
@@ -923,12 +600,46 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 2px;
+  gap: 8px;
+}
+
+.primary-pill-btn,
+.secondary-btn {
+  min-height: 48px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 3px solid var(--ui-cocoa-border);
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.primary-pill-btn {
+  background: var(--ui-btn-gold);
+  color: var(--ui-cocoa-border);
+  box-shadow: inset 0 2px 0 #FFE28A, 0 4px 0 var(--ui-btn-gold-shadow);
+}
+
+.primary-pill-btn:hover {
+  background: var(--ui-btn-gold-hover);
+  transform: translateY(-1px);
+}
+
+.secondary-btn {
+  background: var(--ui-cream-highlight);
+  color: var(--ui-cocoa-ink);
+  box-shadow: inset 0 2px 0 #FFFFFF, 0 4px 0 var(--ui-cocoa-border);
+}
+
+.secondary-btn:hover {
+  background: #FFFFFF;
+  transform: translateY(-1px);
 }
 
 /* Screenshot Clean Mode */
-.stage.screenshot-clean .hud,
+.stage.screenshot-clean .sound-btn,
 .stage.screenshot-clean .wish-actions,
 .stage.screenshot-clean .wish-hint {
   opacity: 0;
@@ -940,14 +651,16 @@ body {
   bottom: max(12px, env(safe-area-inset-bottom));
   right: 14px;
   z-index: 40;
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  border: 2px solid rgba(255, 249, 238, 0.45);
-  background: rgba(12, 34, 58, 0.65);
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 249, 238, 0.5);
+  background: rgba(12, 34, 58, 0.72);
   color: var(--ui-cream-highlight);
   font-family: var(--font-body);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
@@ -955,113 +668,93 @@ body {
 }
 
 .stage.screenshot-clean .restore-ui-btn {
-  opacity: 0.75;
+  opacity: 0.85;
   pointer-events: auto;
 }
 
 /* ==========================================================================
-   Desktop Landscape (>= 768px & landscape)
+   Short Mobile Portrait (max-height: 700px, e.g. 360x640)
+   Content shrinks to fit before blowing; after blowing the Wish card
+   scrolls into view (.showcase scrolls; the Hold button keeps touch-action:none
+   so a press-and-hold never turns into a scroll).
    ========================================================================== */
 
-@media (min-width: 768px) and (orientation: landscape) {
+@media (max-height: 700px) and (orientation: portrait) {
+  .showcase {
+    gap: 6px;
+    padding-top: 54px;
+  }
+
+  .part-greeting,
+  .part-cake {
+    gap: 6px;
+  }
+
+  .boss-img {
+    max-height: 128px;
+  }
+
+  .scene-img {
+    max-height: 150px;
+  }
+}
+
+/* ==========================================================================
+   Desktop Landscape (>= 768px & >= 501px height, e.g. 1280x800)
+   ========================================================================== */
+
+@media (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
   .stage {
-    max-width: 1120px;
-    height: min(92dvh, 780px);
+    max-width: 960px;
+    height: min(92dvh, 740px);
     border-radius: 28px;
     border: 4px solid rgba(252, 240, 220, 0.16);
     box-shadow: 0 24px 64px rgba(4, 10, 28, 0.65);
   }
 
-  .intro-card {
-    max-width: 520px;
+  .showcase {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 56px 36px 28px;
+    overflow: hidden;
   }
 
-  .intro-title {
+  .part-greeting {
+    flex: 0 0 46%;
+    gap: 16px;
+  }
+
+  .part-cake {
+    flex: 0 0 50%;
+    gap: 14px;
+  }
+
+  .boss-img {
+    max-height: 320px;
+  }
+
+  .scene-img {
+    max-height: 360px;
+  }
+
+  .cream-card {
+    max-width: 400px;
+    padding: 18px 22px;
+  }
+
+  .greeting-title {
     font-size: 2.125rem;
   }
 
-  .diver-wrapper {
-    left: 44%;
-    top: 44%;
-    width: 168px;
-    height: 252px;
-  }
-
-  .stage.scene-2 .diver-wrapper {
-    left: 34%;
-    top: 52%;
-    width: 162px;
-    height: 243px;
-  }
-
-  .stage.scene-2 .manta-wrapper {
-    left: 64%;
-    top: 38%;
-    width: 240px;
-    height: 150px;
-  }
-
-  .stage.scene-3 .diver-wrapper {
-    left: 50%;
-    top: 76%;
-    width: 128px;
-    height: 192px;
-  }
-
-  .stage.scene-3 .manta-wrapper {
-    left: 84%;
-    top: 24%;
-    width: 170px;
-    height: 106px;
-  }
-
-  /* Panoramic S-curve for 4 sea creatures */
-  .hotspot-jellyfish { left: 16%; top: 34%; width: 124px; height: 124px; }
-  .hotspot-turtle    { left: 39%; top: 26%; width: 140px; height: 124px; }
-  .hotspot-clownfish { left: 62%; top: 38%; width: 124px; height: 124px; }
-  .hotspot-octopus   { left: 83%; top: 28%; width: 124px; height: 124px; }
-
-  .creature-bubble {
-    bottom: 96px;
-    max-width: 480px;
-  }
-
-  .stage.scene-4 .diver-wrapper {
-    left: 32%;
-    top: 46%;
-    width: 152px;
-    height: 228px;
-  }
-
-  .cake-wrapper {
-    left: 52%;
-    top: 46%;
-    width: 210px;
-    height: 210px;
-  }
-
-  .stage.scene-4 .manta-wrapper {
-    left: 72%;
-    top: 32%;
-    width: 186px;
-    height: 116px;
-  }
-
-  .finale-header {
-    max-width: 560px;
-  }
-
-  .finale-title {
-    font-size: 1.75rem;
-  }
-
-  .wish-card {
-    max-width: 480px;
+  .greeting-subtitle {
+    font-size: 1.0625rem;
   }
 }
 
 /* ==========================================================================
-   Mobile Landscape (max-height: 500px & landscape, e.g. 844x390)
+   Mobile Landscape (max-height: 500px & orientation: landscape, e.g. 844x390)
    ========================================================================== */
 
 @media (max-height: 500px) and (orientation: landscape) {
@@ -1072,175 +765,65 @@ body {
     border: none;
   }
 
-  .hud {
+  .sound-btn {
     top: 8px;
-    left: 12px;
     right: 12px;
   }
 
-  .scene {
-    padding: 58px 16px 12px;
-    overflow-y: auto;
+  .showcase {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 46px 20px 10px;
   }
 
-  .cream-card {
-    padding: 12px 16px;
-  }
-
-  .cta-btn {
-    min-height: 48px;
-    padding: 8px 22px;
-    font-size: 0.9375rem;
-  }
-
-  /* Scene 1 */
-  .intro-title {
-    font-size: 1.5rem;
-  }
-
-  .diver-wrapper {
-    left: 44%;
-    top: 52%;
-    width: 120px;
-    height: 180px;
-  }
-
-  /* Scene 2 */
-  .stage.scene-2 .diver-wrapper {
-    left: 28%;
-    top: 50%;
-    width: 120px;
-    height: 180px;
-  }
-
-  .stage.scene-2 .manta-wrapper {
-    left: 66%;
-    top: 34%;
-    width: 180px;
-    height: 112px;
-  }
-
-  .guide-card {
+  .part-greeting {
+    flex: 0 0 45%;
     gap: 8px;
   }
 
-  /* Scene 3 */
-  .scene-3 {
-    padding-top: 56px;
+  .part-cake {
+    flex: 0 0 52%;
     gap: 6px;
   }
 
-  .scene3-instruction {
-    padding: 5px 12px;
+  .boss-img {
+    max-height: 150px;
+  }
+
+  .scene-img {
+    max-height: 160px;
+  }
+
+  .cream-card {
+    max-width: 340px;
+    padding: 10px 14px;
+  }
+
+  .greeting-title {
+    font-size: 1.375rem;
+  }
+
+  .greeting-subtitle {
     font-size: 0.8125rem;
   }
 
-  .creatures-stage {
-    min-height: 170px;
-  }
-
-  .hotspot-jellyfish { left: 16%; top: 48%; width: 84px; height: 84px; }
-  .hotspot-turtle    { left: 38%; top: 44%; width: 96px; height: 84px; }
-  .hotspot-clownfish { left: 61%; top: 50%; width: 84px; height: 84px; }
-  .hotspot-octopus   { left: 83%; top: 46%; width: 84px; height: 84px; }
-
-  .stage.scene-3 .diver-wrapper {
-    left: 10%;
-    top: 78%;
-    width: 88px;
-    height: 132px;
-  }
-
-  .stage.scene-3 .manta-wrapper {
-    left: 88%;
-    top: 22%;
-    width: 116px;
-    height: 72px;
-  }
-
-  .creature-bubble {
-    bottom: 66px;
-    max-width: 500px;
-    padding: 12px 16px;
-  }
-
-  /* Scene 4 */
-  .scene-4 {
-    justify-content: space-between;
-  }
-
-  .finale-header {
-    padding: 8px 16px;
-    max-width: 520px;
-  }
-
-  .finale-title {
-    font-size: 1.25rem;
-    margin-bottom: 2px;
-  }
-
-  .finale-subtitle {
-    font-size: 0.8125rem;
-  }
-
-  .stage.scene-4 .diver-wrapper {
-    left: 14%;
-    top: 62%;
-    width: 104px;
-    height: 156px;
-  }
-
-  .cake-wrapper {
-    left: 31%;
-    top: 62%;
-    width: 136px;
-    height: 136px;
-  }
-
-  .stage.scene-4 .manta-wrapper {
-    left: 88%;
-    top: 22%;
-    width: 120px;
-    height: 75px;
-  }
-
-  .blow-controls {
-    align-self: flex-end;
-    margin-right: 8%;
-    gap: 6px;
-  }
-
-  .blow-ring-wrap {
-    width: 104px;
-    height: 104px;
-  }
-
+  .blow-ring-wrap,
   .blow-progress-svg {
-    width: 104px;
-    height: 104px;
+    width: 98px;
+    height: 98px;
   }
 
   .blow-btn {
-    width: 84px;
-    height: 84px;
+    width: 76px;
+    height: 76px;
     font-size: 0.8125rem;
   }
 
-  .wish-card {
-    align-self: flex-end;
-    margin-right: 2%;
-    max-width: 420px;
-    padding: 10px 14px;
-    gap: 6px;
-  }
-
-  .wish-label {
-    font-size: 0.9375rem;
-  }
-
   .wish-input {
-    min-height: 48px;
-    padding: 8px 10px;
+    min-height: 44px;
+    padding: 6px 10px;
     font-size: 0.875rem;
   }
 
@@ -1248,9 +831,10 @@ body {
     font-size: 0.75rem;
   }
 
+  .primary-pill-btn,
   .secondary-btn {
     min-height: 44px;
-    padding: 6px 14px;
+    padding: 6px 12px;
     font-size: 0.8125rem;
   }
 }
@@ -1260,14 +844,13 @@ body {
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .stage,
-  .ocean-bg,
-  .water-surface,
-  .diver-wrapper,
-  .manta-wrapper,
-  .scene,
-  .creature-hotspot::before {
-    transition-duration: 0.2s !important;
+  .boss-img,
+  .flame-body,
+  .flame-glow,
+  .smoke-puff {
     animation: none !important;
+  }
+  .light-beam {
+    opacity: 0.45;
   }
 }
