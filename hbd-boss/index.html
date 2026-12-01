@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#1F2A5A">
+  <title>🎁</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <noscript><p class="noscript">กรุณาเปิด JavaScript เพื่อดูหน้านี้</p></noscript>
+
+  <div class="app" id="app">
+    <!-- Loading -->
+    <section class="screen screen--loading is-active" id="screen-loading" aria-live="polite">
+      <div class="loading">
+        <span class="loading__pup" data-asset="bubble_peeking"></span>
+        <p class="loading__text"><span data-copy="shared.loading"></span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+      </div>
+    </section>
+
+    <!-- Screen 0: Gate -->
+    <section class="screen screen--gate" id="screen-gate" style="--scene-bg:#1F2A5A" aria-labelledby="gate-title" hidden>
+      <div class="scene" data-bg="bg0">
+        <div class="stars-sky" aria-hidden="true"></div>
+      </div>
+      <div class="gate">
+        <div class="card gate__head">
+          <h1 id="gate-title" class="gate__title"></h1>
+          <p class="gate__sub"></p>
+        </div>
+
+        <div class="gate__gift" aria-hidden="true">
+          <span class="gate__gift-box" data-asset="gift_closed"></span>
+          <span class="gate__pup" data-asset="bubble_peeking"></span>
+        </div>
+
+        <div class="card gate__bottom">
+          <!-- Countdown (locked state) -->
+          <div class="countdown" id="countdown">
+            <p class="countdown__label" data-copy="screen0_gate.countdown_label"></p>
+            <div class="countdown__tiles" role="timer" aria-live="off">
+              <div class="tile"><span class="tile__num" data-unit="days">00</span><span class="tile__unit" data-copy="screen0_gate.countdown_units.days"></span></div>
+              <div class="tile"><span class="tile__num" data-unit="hours">00</span><span class="tile__unit" data-copy="screen0_gate.countdown_units.hours"></span></div>
+              <div class="tile"><span class="tile__num" data-unit="minutes">00</span><span class="tile__unit" data-copy="screen0_gate.countdown_units.minutes"></span></div>
+              <div class="tile"><span class="tile__num" data-unit="seconds">00</span><span class="tile__unit" data-copy="screen0_gate.countdown_units.seconds"></span></div>
+            </div>
+            <p class="small muted" data-copy="screen0_gate.code_locked_note"></p>
+          </div>
+
+          <!-- Code form (open state) -->
+          <form class="codeform" id="codeform" hidden novalidate autocomplete="off">
+            <label class="codeform__label" for="code-input" data-copy="screen0_gate.code_label"></label>
+            <input class="input" id="code-input" name="code" type="text" inputmode="text" autocapitalize="off" spellcheck="false" aria-describedby="code-hint code-error">
+            <p class="small" id="code-hint"><b data-copy="screen0_gate.hint_label"></b> <span data-copy="screen0_gate.hint"></span></p>
+            <p class="error" id="code-error" aria-live="assertive"></p>
+            <button class="btn btn--primary btn--block" type="submit" data-copy="screen0_gate.submit"></button>
+          </form>
+        </div>
+      </div>
+      <div class="test-badge" id="test-badge" hidden></div>
+    </section>
+
+    <!-- Screen 1: Map -->
+    <section class="screen screen--map" id="screen-map" style="--scene-bg:#7FD6E0" aria-labelledby="map-title" hidden>
+      <div class="scene" data-bg="bg_map">
+        <svg class="map__sea-deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M8 96 C 4 60, 12 20, 50 6 C 90 18, 98 60, 92 96 Z" fill="#F6E3B4" stroke="#4A2C1D" stroke-width=".8"/>
+          <path d="M18 90 C 16 64, 24 34, 50 16 C 78 30, 86 62, 82 90 Z" fill="#9ED9A0"/>
+        </svg>
+      </div>
+      <div class="topbar">
+        <span class="topbar__spacer"></span>
+        <h1 class="pill pill--title" id="map-title" data-copy="screen1_map.title"></h1>
+        <button class="iconbtn js-mute" type="button"></button>
+      </div>
+      <div class="map" id="map">
+        <svg class="map__path" id="map-path" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <ol class="map__nodes" id="map-nodes"></ol>
+      </div>
+      <div class="bottom">
+        <p class="chip" data-copy="screen1_map.instruction"></p>
+        <p class="chip chip--small" id="map-progress"></p>
+      </div>
+    </section>
+
+    <!-- Screens 2–6: shared level frame (one template, filled per level) -->
+    <section class="screen screen--level" id="screen-level" aria-labelledby="level-title" hidden>
+      <div class="scene" id="level-scene">
+        <!-- HOOK (art): background <img> goes here, from assets manifest key = level.bgKey -->
+        <div class="scene__cast" id="level-cast"></div>
+      </div>
+
+      <div class="topbar">
+        <button class="iconbtn" type="button" id="level-back"></button>
+        <p class="pill pill--counter" id="level-counter"><i class="dot" aria-hidden="true"></i><span></span></p>
+        <button class="iconbtn js-mute" type="button"></button>
+      </div>
+
+      <h1 class="sr-only" id="level-title" tabindex="-1"></h1>
+
+      <!-- HOOK (mini-game): interactions module mounts here via HBD.mount(level.game, slot, opts) -->
+      <div class="gameslot" id="game-slot"></div>
+
+      <div class="bottom" id="level-bottom" aria-live="polite">
+        <!-- Message card: hidden while the mini-game plays, revealed on 'complete' -->
+        <article class="card msgcard" id="msgcard" hidden aria-labelledby="msgcard-title">
+          <h2 class="msgcard__title" id="msgcard-title" tabindex="-1"><span class="msgcard__icon" data-asset="star"></span><span data-copy="shared.message_card_title"></span></h2>
+          <div class="msgcard__body">
+            <p id="msgcard-text"></p>
+            <p class="msgcard__extra" id="msgcard-extra" hidden></p>
+            <p class="msgcard__sign" id="msgcard-sign" hidden></p>
+          </div>
+          <div class="msgcard__actions">
+            <button class="btn btn--primary btn--block" type="button" id="level-next"></button>
+            <button class="btn btn--secondary btn--block" type="button" id="level-replay" hidden data-copy="screen6_finale.replay"></button>
+          </div>
+        </article>
+      </div>
+      <div class="fx" id="fx" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <!-- Data first, then interactions modules (loaded by app.js from js/games/games-list.js), then the app. -->
+  <script src="js/config.js"></script>
+  <script src="js/copy-data.js"></script>
+  <script src="js/assets-data.js"></script>
+  <script src="js/games/games-list.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

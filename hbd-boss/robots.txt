@@ -1,0 +1,4 @@
+# noindex is set in index.html (meta) and _headers (X-Robots-Tag).
+# Crawlers must be allowed to fetch the page to see it, so nothing is disallowed here.
+User-agent: *
+Disallow:
