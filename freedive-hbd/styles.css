@@ -1565,3 +1565,34 @@ body {
     --s2-cake: 88dvh;                           /* 1006px tall */
   }
 }
+
+/* ==========================================================================
+   v4.1 fix — "Your wish is bubbling up!" readable on bright sand
+   Soft 3D cream pill: #482814 on #FFF9EE ≈ 12:1 (WCAG AA/AAA).
+   Portrait: pushed below the faded stool (stool ≈ 80–94% of the scene image,
+   i.e. up to 0.15 × --scene-h under the cake), where the envelope appears next.
+   Landscape/desktop: stays in the UI column.
+   ========================================================================== */
+.celebrate-line {
+  align-self: center;
+  max-width: calc(100% - 8px);
+  padding: 10px 20px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(52, 28, 16, 0.14);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF9EE 55%, #F6E6C8 100%);
+  color: #482814;
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  text-shadow: none;
+  box-shadow:
+    inset 0 2.5px 5px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(110, 71, 43, 0.16),
+    0 4px 10px rgba(4, 14, 32, 0.28),
+    0 10px 20px rgba(4, 14, 32, 0.3);
+}
+
+@media (orientation: portrait) {
+  .celebrate-line {
+    margin-top: calc(var(--scene-h) * 0.15);
+  }
+}
