@@ -1419,3 +1419,149 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   v4.1 — Close-up framing (brief.md "v4.1")
+   The characters are now big and cropped by the screen edge; no feet, no floor line.
+   Screen 1 (boss-freediver.png 700x991): face (≈12–36% of the image) in the upper
+     third, head centred (≈57% of the image width); the bottom edge of the screen
+     crops at the thighs. The name card sits at the bottom, below the chin.
+   Screen 2 (boss-front-*.png 845x1175): the band from 14% (just under the hat tip)
+     to 80% (bottom of the cake plate) is mapped between --s2-top and --s2-cake, so
+     face, puffed cheeks, candle and the whole cake are big; stool legs and fins fade out.
+     Controls / envelope / letter start below --s2-cake, so they never cover the face or cake.
+   Flame, candle light and wind are % of the image box, so they follow automatically.
+   ========================================================================== */
+
+:root {
+  --char-x: 50%;
+  --s1-h: max(90dvh, min(230vw, 130dvh));       /* 360x640 -> 828px, 390x844 -> 897px, 768x1024 -> 1331px */
+  --s2-top: max(48px, 7dvh);
+  --s2-cake: 58dvh;
+  --scene-h: calc((var(--s2-cake) - var(--s2-top)) / 0.66);
+}
+
+/* Feet / stool legs are cropped or faded now: nothing for contact shadows to touch */
+.contact-shadow {
+  display: none;
+}
+
+.stage-col {
+  inset: 0;
+  width: auto;
+  height: auto;
+  display: block;
+}
+
+.character-stage,
+.cake-stage {
+  position: absolute;
+  left: var(--char-x);
+  display: block;
+}
+
+/* Screen 1 */
+.character-stage {
+  top: calc(33dvh - 0.22 * var(--s1-h));      /* face centre (22% of the image) at 1/3 of the screen */
+  transform: translateX(-57%);                  /* head centred on --char-x */
+}
+
+.boss-img {
+  height: var(--s1-h);
+}
+
+/* Screen 2 */
+.cake-stage {
+  top: calc(var(--s2-top) - 0.14 * var(--scene-h));
+  transform: translateX(-49.5%);               /* face / candle / cake centre on --char-x */
+}
+
+.scene-img {
+  height: var(--scene-h);
+}
+
+/* Stool and fins fade out under the cake: an intentional soft bottom, never a hard cut */
+.cake-wrapper {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 81%, transparent 94%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 81%, transparent 94%);
+}
+
+/* Soft sea-floor fade along the bottom edge where the characters are cropped */
+.screen::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(8, 36, 60, 0) 0%, rgba(8, 36, 60, 0.5) 100%);
+}
+
+/* Screen 1 UI: the minimal name card sits at the bottom, over the lower body only */
+.screen-1 .ui-col {
+  top: 0;
+  justify-content: flex-end;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+}
+
+.name-card {
+  gap: 12px;
+}
+
+/* Screen 2 UI starts under the cake */
+.screen-2 .ui-col {
+  top: calc(var(--s2-cake) + 8px);
+}
+
+@media (orientation: portrait) {
+  /* Open letter: anchored to the bottom, never above the cake */
+  .letter-paper {
+    max-height: calc(100dvh - var(--s2-cake) - 20px);
+  }
+}
+
+/* 360x640 and other short phones: a bit more room under the cake */
+@media (orientation: portrait) and (max-height: 700px) {
+  :root {
+    --s2-cake: 55dvh;
+  }
+  .name-card { gap: 10px; }
+}
+
+/* Landscape: character left (cropped by the bottom edge), UI right */
+@media (orientation: landscape) {
+  :root {
+    --char-x: 25%;
+  }
+  .stage-col {
+    right: 0;
+    width: auto;
+  }
+  .screen-1 .ui-col,
+  .screen-2 .ui-col {
+    top: 0;
+    justify-content: center;
+    justify-content: safe center;
+  }
+}
+
+/* 844x390 */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --s1-h: min(130dvh, 78vw);                  /* 507px */
+    --s2-top: 16px;
+    --s2-cake: calc(100dvh - 16px);             /* cake bottom near the screen edge -> 542px tall */
+  }
+}
+
+/* 1280x800 and larger landscape */
+@media (orientation: landscape) and (min-height: 501px) {
+  :root {
+    --char-x: 27%;
+    --s1-h: min(120dvh, 78vw);                  /* 960px */
+    --s2-top: 40px;
+    --s2-cake: 88dvh;                           /* 1006px tall */
+  }
+}
