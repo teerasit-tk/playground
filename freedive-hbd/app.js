@@ -1,101 +1,190 @@
 /**
- * Freedive to Your Wish (Minimal v3) — Application Logic
- * Handles Hold-to-Blow 0-100%, CSS candle flame states,
- * particles.js emissions, optional sound-fx.js, and screenshot mode.
+ * Freedive to Your Wish (v4 — 2 Screens) — Application Logic
+ *
+ * Screen 1 'name' -> Screen 2 'dark' -> 'blowing' -> 'lightsOn' -> 'envelope' -> 'letter'
+ * (screen-flow.js). Reuses the Hold-to-Blow flow and blow-scene.js unchanged in behaviour.
+ * All names are inserted with textContent / attributes only.
  */
 (function () {
   'use strict';
 
+  /* ---------------- Settings ---------------- */
   const CONFIG = {
     holdDurationMs: 2000,
     decayDurationMs: 1200,
     ringRadius: 48,
-    wishDelayMs: 1100 // flame out -> smoke -> sparks/stars, then the Wish card
+    screenSwapMs: 380,       // matches .screen transition (§9)
+    lightsOnToEnvelopeMs: 1700, // flame out -> smoke -> lights on (1.2s) -> envelope pops
+    letterFocusDelayMs: 520
   };
 
   const RING_CIRCUMFERENCE = 2 * Math.PI * CONFIG.ringRadius;
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
 
   function init() {
     const data = window.FREEDIVE_CONFIG;
-    if (!data) {
-      throw new Error('FREEDIVE_CONFIG not found. Ensure data.js is loaded before app.js.');
-    }
+    if (!data) throw new Error('FREEDIVE_CONFIG not found. Ensure data.js is loaded before app.js.');
 
-    const stage = document.getElementById('app-stage');
-    const fxCanvas = document.getElementById('fx-canvas');
-    const soundToggle = document.getElementById('sound-toggle');
+    /* ---------- Elements ---------- */
+    const stage = $('app-stage');
+    const fxCanvas = $('fx-canvas');
+    const soundToggle = $('sound-toggle');
+    const screen1 = $('screen-1');
+    const screen2 = $('screen-2');
+    const srLive = $('sr-live');
 
-    const greetingTitle = document.getElementById('greeting-title');
-    const greetingSubtitle = document.getElementById('greeting-subtitle');
+    const screen1Img = $('screen1-img');
+    const nameForm = $('name-form');
+    const nameInput = $('name-input');
 
-    const cakeWrapper = document.getElementById('cake-wrapper');
-    const cakeFlame = document.getElementById('cake-flame');
-    const blowControls = document.getElementById('blow-controls');
-    const blowRingWrap = document.getElementById('blow-ring-wrap');
-    const blowRingFill = document.getElementById('blow-ring-fill');
-    const btnBlow = document.getElementById('btn-blow');
-    const blowHint = document.getElementById('blow-hint');
+    const cakeWrapper = $('cake-wrapper');
+    const cakeFlame = $('cake-flame');
+    const sceneReady = $('scene-ready');
+    const sceneBlow = $('scene-blow');
+    const vignette = $('lights-vignette');
+    const celebrateLine = $('celebrate-line');
+    const blowControls = $('blow-controls');
+    const blowRingWrap = $('blow-ring-wrap');
+    const blowRingFill = $('blow-ring-fill');
+    const blowProgressSvg = blowRingWrap.querySelector('.blow-progress-svg');
+    const btnBlow = $('btn-blow');
+    const blowHint = $('blow-hint');
 
-    const wishCard = document.getElementById('wish-card');
-    const wishLabel = document.getElementById('wish-label');
-    const wishInput = document.getElementById('wish-input');
-    const wishHint = document.getElementById('wish-hint');
-    const btnScreenshotMode = document.getElementById('btn-screenshot-mode');
-    const btnRestoreUi = document.getElementById('btn-restore-ui');
-    const btnReplay = document.getElementById('btn-replay');
+    const envelopeWrap = $('envelope-wrap');
+    const envelopeBtn = $('envelope-btn');
+    const envelopeTo = $('envelope-to');
+    const envelopeTap = $('envelope-tap');
+
+    const letter = $('letter');
+    const letterHeading = $('letter-heading');
+    const letterLines = $('letter-lines');
+    const letterSignoff = $('letter-signoff');
+    const letterSender = $('letter-sender');
+    const letterHint = $('letter-hint');
+    const btnReplay = $('btn-replay');
+    const btnScreenshotMode = $('btn-screenshot-mode');
+    const btnChangeName = $('btn-change-name');
+    const btnRestoreUi = $('btn-restore-ui');
+
+    /* ---------- Systems ---------- */
+    const particles = new window.FreediveAssets.ParticleSystem(fxCanvas);
+    const sfx = new window.FreediveAssets.SoundFX();
+    particles.start();
 
     const scene = window.BlowScene.create({
       wrapper: cakeWrapper,
-      readyImg: document.getElementById('scene-ready'),
-      blowImg: document.getElementById('scene-blow'),
-      canvas: document.getElementById('blow-fx')
+      readyImg: sceneReady,
+      blowImg: sceneBlow,
+      canvas: $('blow-fx')
     });
 
-    const particles = new window.FreediveAssets.ParticleSystem(fxCanvas);
-    const sfx = new window.FreediveAssets.SoundFX();
-
-    particles.start();
-    window.addEventListener('resize', () => particles.resize());
-
+    /* ---------- State ---------- */
+    let currentName = data.defaultName;
     let blowProgress = 0; // 0..1
     let isHolding = false;
     let completed = false;
     let rafId = null;
     let lastTime = 0;
-    let wishTimer = null;
-    const prefersReducedMotion = () =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let phaseTimer = null;
+    let letterTimer = null;
+    let swapTimer = null;
 
+    const t = (template) => window.NameEntry.fill(template, currentName);
+
+    /* ---------- Static copy (textContent only) ---------- */
     function hydrateCopy() {
-      greetingTitle.textContent = data.greeting.title;
-      greetingSubtitle.textContent = data.greeting.subtitle;
-      blowHint.textContent = data.blow.hintIdle;
+      $('name-title').textContent = data.screen1.title;
+      $('name-subtitle').textContent = data.screen1.subtitle;
+      $('name-label').textContent = data.screen1.label;
+      $('btn-next').textContent = data.screen1.nextButton;
+      nameInput.setAttribute('aria-label', data.aria.nameInput);
+      screen1.setAttribute('aria-label', data.aria.screen1);
 
-      wishLabel.textContent = data.wish.label;
-      wishInput.placeholder = data.wish.placeholder;
-      wishHint.textContent = data.wish.screenshotHint;
-      btnScreenshotMode.textContent = data.wish.hideUiButton;
-      btnRestoreUi.textContent = data.wish.showUiButton;
-      btnReplay.textContent = data.wish.replayButton;
+      btnBlow.setAttribute('aria-label', data.aria.blowButton);
+      blowProgressSvg.setAttribute('aria-label', data.aria.blowProgress);
+      blowHint.textContent = data.blow.hintIdle;
+      celebrateLine.textContent = data.celebrate.line;
+      envelopeTap.textContent = data.envelope.tapLabel;
+      sceneReady.alt = data.alt.blowReady;
+      sceneBlow.alt = data.alt.blowActive;
+
+      letterLines.textContent = '';
+      data.letter.lines.forEach((line) => {
+        const p = document.createElement('p');
+        p.textContent = line;
+        letterLines.appendChild(p);
+      });
+      letterSignoff.textContent = data.letter.signoff;
+      const sender = String(data.letter.sender || data.senderName || '').trim();
+      const senderIsPlaceholder = !sender || /^\[.*\]$/.test(sender);
+      letterSender.hidden = senderIsPlaceholder;
+      letterSender.textContent = senderIsPlaceholder ? '' : sender;
+      letterHint.textContent = data.letter.screenshotHint;
+
+      btnReplay.textContent = data.buttons.blowAgain;
+      btnScreenshotMode.textContent = data.buttons.hideUi;
+      btnRestoreUi.textContent = data.buttons.showUi;
+      btnChangeName.textContent = data.buttons.changeName;
+      btnChangeName.setAttribute('aria-label', data.aria.changeName);
     }
 
+    /* ---------- Name-dependent copy, resolved at render time ---------- */
+    function renderName() {
+      document.title = t(data.page.documentTitle);
+      screen1Img.alt = t(data.alt.screen1Character);
+      screen2.setAttribute('aria-label', t(data.aria.screen2));
+      envelopeTo.textContent = t(data.envelope.to);
+      envelopeBtn.setAttribute('aria-label', t(data.aria.envelope));
+      letterHeading.textContent = t(data.letter.heading);
+      letter.setAttribute('aria-label', t(data.aria.letter));
+    }
+
+    /* ---------- Screen switch (§9 transition) ---------- */
+    function showScreen(target) {
+      const from = target === screen1 ? screen2 : screen1;
+      clearTimeout(swapTimer);
+      if (!from.hidden) {
+        from.classList.remove('is-active', 'is-entering');
+        from.classList.add('is-leaving');
+        swapTimer = setTimeout(() => {
+          from.hidden = true;
+          from.classList.remove('is-leaving');
+        }, reducedMotion() ? 0 : CONFIG.screenSwapMs);
+      }
+      target.hidden = false;
+      target.classList.remove('is-leaving', 'is-active');
+      target.classList.add('is-entering');
+      void target.offsetWidth; // start the enter transition
+      target.classList.remove('is-entering');
+      target.classList.add('is-active');
+    }
+
+    /* ---------- Candle light position for the dark vignette ---------- */
+    function updateCandleLight() {
+      if (screen2.hidden) return;
+      const s = screen2.getBoundingClientRect();
+      const f = cakeFlame.getBoundingClientRect();
+      if (!f.width && !f.height) return;
+      vignette.style.setProperty('--candle-x', (f.left + f.width / 2 - s.left).toFixed(1) + 'px');
+      vignette.style.setProperty('--candle-y', (f.top + f.height * 0.6 - s.top).toFixed(1) + 'px');
+    }
+
+    /* ---------- Hold to Blow (unchanged behaviour) ---------- */
     function setCakeState(state) {
       cakeWrapper.classList.remove('state-lit', 'state-flickering', 'state-extinguished');
-      cakeWrapper.classList.add(`state-${state}`);
+      cakeWrapper.classList.add('state-' + state);
     }
 
     function renderProgress() {
-      const offset = RING_CIRCUMFERENCE * (1 - blowProgress);
-      blowRingFill.style.strokeDashoffset = offset.toFixed(2);
+      blowRingFill.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - blowProgress)).toFixed(2);
+      blowProgressSvg.setAttribute('aria-valuenow', String(Math.round(blowProgress * 100)));
     }
 
     function getCanvasPoint(el) {
-      const cRect = fxCanvas.getBoundingClientRect();
-      const eRect = el.getBoundingClientRect();
-      return {
-        x: eRect.left + eRect.width / 2 - cRect.left,
-        y: eRect.top + eRect.height / 2 - cRect.top
-      };
+      const c = fxCanvas.getBoundingClientRect();
+      const e = el.getBoundingClientRect();
+      return { x: e.left + e.width / 2 - c.left, y: e.top + e.height / 2 - c.top };
     }
 
     function startRaf() {
@@ -119,7 +208,6 @@
         blowProgress = Math.min(1, blowProgress + dt / CONFIG.holdDurationMs);
         renderProgress();
         scene.setProgress(blowProgress);
-
         if (blowProgress >= 1) {
           finishBlow();
           return;
@@ -128,24 +216,27 @@
       } else if (!isHolding && !completed && blowProgress > 0) {
         blowProgress = Math.max(0, blowProgress - dt / CONFIG.decayDurationMs);
         renderProgress();
-        if (blowProgress > 0) {
-          rafId = requestAnimationFrame(step);
-        } else {
-          rafId = null;
-        }
+        rafId = blowProgress > 0 ? requestAnimationFrame(step) : null;
       } else {
         rafId = null;
       }
     }
 
+    function setPoseA11y(blowing) {
+      sceneReady.setAttribute('aria-hidden', blowing ? 'true' : 'false');
+      sceneBlow.setAttribute('aria-hidden', blowing ? 'false' : 'true');
+    }
+
     function beginHold() {
-      if (completed || isHolding) return;
+      if (completed || isHolding || flow.phase !== 'dark') return;
       isHolding = true;
+      flow.go('blowing');
       btnBlow.classList.add('is-holding');
       blowRingWrap.classList.add('is-holding');
       blowHint.textContent = data.blow.hintHolding;
       setCakeState('flickering');
       scene.setProgress(blowProgress); // instant swap to the blow pose
+      setPoseA11y(true);
       sfx.startBlowLoop();
       startRaf();
     }
@@ -157,8 +248,10 @@
       blowRingWrap.classList.remove('is-holding');
       sfx.stopBlowLoop();
       scene.release(); // back to the ready pose, upright flame
+      setPoseA11y(false);
       setCakeState('lit');
       blowHint.textContent = blowProgress > 0.03 ? data.blow.hintReleased : data.blow.hintIdle;
+      if (flow.phase === 'blowing') flow.go('dark');
       startRaf();
     }
 
@@ -168,67 +261,158 @@
       stopRaf();
       btnBlow.classList.remove('is-holding');
       blowRingWrap.classList.remove('is-holding');
-
       sfx.stopBlowLoop();
       sfx.playFinaleChime();
       setCakeState('extinguished'); // flame out + smoke wisp (CSS)
-      scene.complete(); // sparks + stars at the wick
-
-      const flamePt = getCanvasPoint(cakeFlame);
-      particles.emitFinaleFireworks(flamePt.x, flamePt.y);
-
-      blowControls.classList.add('is-hidden');
-
-      const reduceMotion = prefersReducedMotion();
-      wishTimer = setTimeout(() => {
-        wishTimer = null;
-        greetingTitle.textContent = data.wish.headline;
-        greetingSubtitle.textContent = data.wish.subtitle;
-        wishCard.classList.remove('is-hidden');
-        // On short screens the Wish card can sit below the fold: bring it into view
-        requestAnimationFrame(() => {
-          wishCard.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
-        });
-      }, reduceMotion ? 0 : CONFIG.wishDelayMs);
+      scene.complete();             // sparks + stars at the wick
+      setPoseA11y(false);
+      flow.go('lightsOn');
     }
 
-    // Sound Toggle
+    /* ---------- Phase handlers ---------- */
+    function clearTimers() {
+      clearTimeout(phaseTimer);
+      clearTimeout(letterTimer);
+      phaseTimer = letterTimer = null;
+    }
+
+    /** Screen 2 back to its start: dark room, candle lit, controls ready. */
+    function resetScreen2() {
+      clearTimers();
+      stopRaf();
+      sfx.stopBlowLoop();
+      isHolding = false;
+      completed = false;
+      blowProgress = 0;
+      renderProgress();
+      scene.reset();
+      setPoseA11y(false);
+      setCakeState('lit');
+      btnBlow.classList.remove('is-holding');
+      blowRingWrap.classList.remove('is-holding');
+      stage.classList.remove('screenshot-clean');
+      stage.classList.add('is-lights-off');
+      celebrateLine.hidden = true;
+      envelopeWrap.hidden = true;
+      envelopeWrap.classList.remove('is-open');
+      letter.classList.remove('is-open');
+      letter.hidden = true;
+      blowControls.hidden = false;
+      blowHint.textContent = data.blow.hintIdle;
+      srLive.textContent = '';
+    }
+
+    function onEnter(phase, prev) {
+      switch (phase) {
+        case 'name':
+          if (prev) {
+            resetScreen2();
+            stage.classList.remove('is-lights-off');
+            showScreen(screen1);
+          }
+          // First load keeps the ?name= / stored prefill from NameEntry; coming back shows the saved name
+          if (prev) {
+            nameCard.prefill(window.NameEntry.loadStored() || (currentName !== data.defaultName ? currentName : ''));
+            requestAnimationFrame(() => nameCard.focus());
+          }
+          break;
+
+        case 'dark':
+          if (prev === 'blowing') break; // early release: keep the decaying ring
+          resetScreen2();
+          if (prev === 'name') showScreen(screen2);
+          requestAnimationFrame(() => {
+            updateCandleLight();
+            try { btnBlow.focus({ preventScroll: true }); } catch (_) { btnBlow.focus(); }
+          });
+          break;
+
+        case 'lightsOn': {
+          blowControls.hidden = true;
+          stage.classList.remove('is-lights-off'); // 1.2s reveal (§10.2)
+          const p = getCanvasPoint(cakeFlame);
+          particles.emitFinaleFireworks(p.x, p.y);
+          srLive.textContent = t(data.aria.candleOut);
+          celebrateLine.hidden = false;
+          phaseTimer = setTimeout(() => flow.go('envelope'), reducedMotion() ? 400 : CONFIG.lightsOnToEnvelopeMs);
+          break;
+        }
+
+        case 'envelope':
+          celebrateLine.hidden = true;
+          envelopeWrap.hidden = false;
+          requestAnimationFrame(() => {
+            try { envelopeBtn.focus({ preventScroll: true }); } catch (_) { envelopeBtn.focus(); }
+          });
+          break;
+
+        case 'letter':
+          sfx.playBubblePop();
+          envelopeWrap.classList.add('is-open');
+          letter.hidden = false;
+          letter.querySelector('.letter-body').scrollTop = 0;
+          void letter.offsetWidth;
+          letter.classList.add('is-open');
+          letterTimer = setTimeout(() => {
+            try { letter.focus({ preventScroll: true }); } catch (_) { letter.focus(); }
+          }, reducedMotion() ? 0 : CONFIG.letterFocusDelayMs);
+          break;
+
+        default:
+          break;
+      }
+    }
+
+    /* ---------- Name card (Screen 1) ---------- */
+    const nameCard = window.NameEntry.initInline({
+      form: nameForm,
+      input: nameInput,
+      emptyHint: $('name-empty-hint'),
+      maxHint: $('name-max-hint'),
+      copy: data.screen1,
+      defaultName: data.defaultName,
+      maxLength: data.maxNameLength,
+      onSubmit(name) {
+        currentName = name;
+        renderName();
+        flow.go('dark');
+      }
+    });
+
+    // Show the prefilled name (?name= / stored) in the title before the first submit
+    currentName = nameCard.value || data.defaultName;
+
+    hydrateCopy();
+    renderName();
+    renderProgress();
+
+    /* ---------- State machine ---------- */
+    const flow = window.ScreenFlow.create({ root: stage, onEnter });
+
+    /* ---------- Events ---------- */
     soundToggle.addEventListener('click', () => {
       const nextMuted = !sfx.isMuted();
       sfx.setMuted(nextMuted);
       soundToggle.setAttribute('aria-pressed', nextMuted ? 'true' : 'false');
-      soundToggle.setAttribute(
-        'aria-label',
-        nextMuted ? data.ui.soundOnLabel : data.ui.soundOffLabel
-      );
-      if (!nextMuted) {
-        sfx.playBubblePop();
-      }
+      soundToggle.setAttribute('aria-label', nextMuted ? data.ui.soundOnLabel : data.ui.soundOffLabel);
+      if (!nextMuted) sfx.playBubblePop();
     });
 
-    // Prevent mobile long-press context menu & text selection
+    // Hold: no context menu, no text selection, pointer + Space/Enter
     btnBlow.addEventListener('contextmenu', (e) => e.preventDefault());
     btnBlow.addEventListener('selectstart', (e) => e.preventDefault());
-
     btnBlow.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       if (btnBlow.setPointerCapture) {
-        try {
-          btnBlow.setPointerCapture(e.pointerId);
-        } catch (_) {
-          // Ignore synthetic events
-        }
+        try { btnBlow.setPointerCapture(e.pointerId); } catch (_) { /* synthetic events */ }
       }
       beginHold();
     });
-
     btnBlow.addEventListener('pointerup', releaseHold);
     btnBlow.addEventListener('pointercancel', releaseHold);
     window.addEventListener('pointerup', releaseHold);
     window.addEventListener('pointercancel', releaseHold);
     window.addEventListener('blur', releaseHold);
-
-    // Keyboard Space / Enter hold
     btnBlow.addEventListener('keydown', (e) => {
       if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
         e.preventDefault();
@@ -242,40 +426,30 @@
       }
     });
 
-    // Screenshot Clean Mode
+    envelopeBtn.addEventListener('click', () => {
+      if (flow.phase === 'envelope') flow.go('letter');
+    });
+
+    btnReplay.addEventListener('click', () => flow.go('dark'));
+    btnChangeName.addEventListener('click', () => flow.go('name'));
     btnScreenshotMode.addEventListener('click', () => {
       stage.classList.add('screenshot-clean');
+      try { btnRestoreUi.focus({ preventScroll: true }); } catch (_) { btnRestoreUi.focus(); }
     });
     btnRestoreUi.addEventListener('click', () => {
       stage.classList.remove('screenshot-clean');
+      try { btnScreenshotMode.focus({ preventScroll: true }); } catch (_) { btnScreenshotMode.focus(); }
     });
 
-    // Blow Again
-    btnReplay.addEventListener('click', () => {
-      sfx.stopBlowLoop();
-      stopRaf();
-      if (wishTimer !== null) {
-        clearTimeout(wishTimer);
-        wishTimer = null;
-      }
-      scene.reset();
-      completed = false;
-      isHolding = false;
-      blowProgress = 0;
-      renderProgress();
-
-      stage.classList.remove('screenshot-clean');
-      setCakeState('lit');
-      greetingTitle.textContent = data.greeting.title;
-      greetingSubtitle.textContent = data.greeting.subtitle;
-      blowHint.textContent = data.blow.hintIdle;
-      blowControls.classList.remove('is-hidden');
-      wishCard.classList.add('is-hidden');
-      wishInput.value = '';
+    window.addEventListener('resize', () => {
+      particles.resize();
+      updateCandleLight();
     });
+    if (window.ResizeObserver) new ResizeObserver(updateCandleLight).observe(cakeWrapper);
+    sceneReady.addEventListener('load', updateCandleLight);
 
-    hydrateCopy();
-    renderProgress();
+    // Screen 1 starts with focus in the name field
+    requestAnimationFrame(() => nameCard.focus());
   }
 
   if (document.readyState === 'loading') {

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Freedive to Your Wish (Minimal v3 — Pixar 3D)
+   Freedive to Your Wish (v4 — 2 Screens, Pixar 3D)
    ========================================================================== */
 
 :root {
@@ -61,28 +61,6 @@ body {
 :focus-visible {
   outline: 3px solid var(--ui-btn-gold);
   outline-offset: 4px;
-}
-
-/* ==========================================================================
-   Stage, Deep Teal Backdrop & Volumetric Light Beams
-   ========================================================================== */
-
-.stage {
-  position: relative;
-  width: 100%;
-  max-width: 480px;
-  height: 100dvh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.ocean-bg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(180deg, var(--bg-teal-top) 0%, var(--bg-teal-mid) 52%, var(--bg-teal-bottom) 100%);
-  pointer-events: none;
 }
 
 .light-beams {
@@ -163,78 +141,6 @@ body {
 
 .sound-btn[aria-pressed="true"] .sound-label-on { display: none; }
 .sound-btn[aria-pressed="false"] .sound-label-off { display: none; }
-
-/* ==========================================================================
-   2-Part Single Page Showcase (Mobile Portrait Base: 390x844)
-   ========================================================================== */
-
-.showcase {
-  position: relative;
-  z-index: 10;
-  width: 100%;
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  /* flex-start + auto margins (below) = even spacing when it fits,
-     and a fully scrollable column (nothing cut at the top) when it doesn't */
-  justify-content: flex-start;
-  gap: 10px;
-  padding: 58px 18px max(16px, env(safe-area-inset-bottom));
-}
-
-.showcase > .part-greeting,
-.showcase > .part-cake {
-  flex-shrink: 0;
-  margin-block: auto;
-}
-
-.part-greeting,
-.part-cake {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.character-stage,
-.cake-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.floor-glow {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 82%;
-  height: 28px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(4, 14, 32, 0.48) 0%, rgba(122, 232, 224, 0.12) 48%, transparent 72%);
-  pointer-events: none;
-}
-
-.cake-glow {
-  background: radial-gradient(ellipse, rgba(4, 14, 32, 0.45) 0%, rgba(255, 212, 128, 0.16) 45%, transparent 72%);
-}
-
-.boss-img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-height: 185px;
-  max-width: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(4, 14, 32, 0.38));
-  animation: gentle-float 4.2s ease-in-out infinite;
-}
 
 /* ==========================================================================
    Front-facing Blow Scene (boss-front-ready.png / boss-front-blow.png, 845x1175)
@@ -435,23 +341,6 @@ body {
   text-align: center;
 }
 
-.greeting-title {
-  margin: 0 0 4px;
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--ui-cocoa-ink);
-}
-
-.greeting-subtitle {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  line-height: 1.5;
-  color: var(--ui-cocoa-muted);
-}
-
 /* Hold-to-Blow Button & Ring */
 .blow-controls {
   display: flex;
@@ -539,26 +428,7 @@ body {
   line-height: 1.4;
   color: #D8F4FF;
   text-align: center;
-}
-
-/* Wish Card */
-.wish-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-align: left;
-}
-
-.wish-card.is-hidden {
-  display: none;
-}
-
-.wish-label {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ui-cocoa-ink);
-}
+}/* Wish Card */
 
 .wish-input {
   width: 100%;
@@ -585,22 +455,6 @@ body {
   border-color: #F86C18;
   border-width: 2.5px;
   background: var(--ui-cream-highlight);
-}
-
-.wish-hint {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ui-cocoa-muted);
-  text-align: center;
-}
-
-.wish-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
 
 .primary-pill-btn,
@@ -636,12 +490,9 @@ body {
 .secondary-btn:hover {
   background: #FFFFFF;
   transform: translateY(-1px);
-}
+}/* Screenshot Clean Mode */
 
-/* Screenshot Clean Mode */
-.stage.screenshot-clean .sound-btn,
-.stage.screenshot-clean .wish-actions,
-.stage.screenshot-clean .wish-hint {
+.stage.screenshot-clean .sound-btn {
   opacity: 0;
   pointer-events: none;
 }
@@ -673,184 +524,898 @@ body {
 }
 
 /* ==========================================================================
-   Short Mobile Portrait (max-height: 700px, e.g. 360x640)
-   Content shrinks to fit before blowing; after blowing the Wish card
-   scrolls into view (.showcase scrolls; the Hold button keeps touch-action:none
-   so a press-and-hold never turns into a scroll).
+   UI Polish — Soft 3D (style-guide.md §7.1–7.4, pasted as specified)
+   Overrides the earlier hard 3px #341C10 borders and flat 0 6px 0 shadows.
+   Placed before the media queries so their size/padding overrides still apply.
    ========================================================================== */
 
-@media (max-height: 700px) and (orientation: portrait) {
-  .showcase {
-    gap: 6px;
-    padding-top: 54px;
-  }
+/* Soft 3D Clay Card — แทน border: 3px solid #341C10 และเงาแบน 0 6px 0 */
+.cream-card {
+  background: linear-gradient(180deg, #FFFDF8 0%, #FCF0DC 58%, #F2DEC0 100%);
+  border: 1.5px solid rgba(52, 28, 16, 0.14);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.92),
+    inset 0 -5px 10px rgba(110, 71, 43, 0.16),
+    0 4px 10px rgba(4, 14, 32, 0.26),
+    0 16px 32px rgba(4, 14, 32, 0.42);
+}
 
-  .part-greeting,
-  .part-cake {
-    gap: 6px;
-  }
+/* Soft Recessed Clay Well สำหรับช่องพิมพ์คำอธิษฐาน (Contrast #482814 on #F3E2C6 = 10.2:1) */
+.wish-input {
+  border: 1.5px solid rgba(110, 71, 43, 0.24);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #EFE0C4 0%, #F7EAD2 100%);
+  color: #482814;
+  box-shadow:
+    inset 0 3px 7px rgba(72, 40, 20, 0.16),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.75);
+  transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+}
 
-  .boss-img {
-    max-height: 128px;
-  }
+.wish-input::placeholder {
+  color: rgba(110, 71, 43, 0.78); /* Contrast ~4.8:1 (Pass AA) */
+}
 
-  .scene-img {
-    max-height: 150px;
-  }
+.wish-input:focus,
+.wish-input:focus-visible {
+  outline: none;
+  border-color: rgba(248, 108, 24, 0.85);
+  background: linear-gradient(180deg, #F8ECD6 0%, #FFF9EE 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(72, 40, 20, 0.12),
+    0 0 0 3px rgba(248, 108, 24, 0.28);
+}
+
+.wish-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* Shared Physical Transition */
+.sound-btn,
+.secondary-btn,
+.primary-pill-btn {
+  border-radius: 9999px;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.14s ease,
+              background 0.14s ease,
+              opacity 0.2s ease;
+}
+
+/* Warm Cream Clay Pill (.sound-btn, .secondary-btn) — Contrast #482814 = 10.5:1+ */
+.sound-btn,
+.secondary-btn {
+  border: 1.5px solid rgba(52, 28, 16, 0.15);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF0DC 60%, #EED8B6 100%);
+  color: #482814;
+  box-shadow:
+    inset 0 2.5px 5px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(110, 71, 43, 0.16),
+    0 4px 8px rgba(4, 14, 32, 0.26),
+    0 10px 20px rgba(4, 14, 32, 0.32);
+}
+
+.sound-btn:hover,
+.secondary-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E6 60%, #F4E0C0 100%);
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 6px rgba(110, 71, 43, 0.14),
+    0 6px 12px rgba(4, 14, 32, 0.3),
+    0 14px 26px rgba(4, 14, 32, 0.36);
+}
+
+.sound-btn:active,
+.secondary-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow:
+    inset 0 2px 4px rgba(110, 71, 43, 0.2),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.6),
+    0 2px 4px rgba(4, 14, 32, 0.28);
+}
+
+/* Warm Gold Clay Pill (.primary-pill-btn) — Contrast #341C10 = 7.8:1+ */
+.primary-pill-btn {
+  border: 1.5px solid rgba(168, 100, 6, 0.28);
+  background: linear-gradient(180deg, #FFD35C 0%, #F4AC20 58%, #DC8D0C 100%);
+  color: #341C10;
+  box-shadow:
+    inset 0 2.5px 5px rgba(255, 248, 214, 0.85),
+    inset 0 -4px 7px rgba(146, 82, 4, 0.28),
+    0 4px 10px rgba(4, 14, 32, 0.28),
+    0 10px 20px rgba(4, 14, 32, 0.34);
+}
+
+.primary-pill-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, #FFE07D 0%, #FFB82E 58%, #E69810 100%);
+}
+
+.primary-pill-btn:active {
+  transform: translateY(2px) scale(0.97);
+  box-shadow:
+    inset 0 2px 5px rgba(146, 82, 4, 0.32),
+    0 2px 5px rgba(4, 14, 32, 0.28);
+}
+
+/* Focus-Visible & Disabled (ใช้ร่วมกันทุกปุ่ม) */
+.sound-btn:focus-visible,
+.secondary-btn:focus-visible,
+.primary-pill-btn:focus-visible,
+.blow-btn:focus-visible {
+  outline: 3px solid #FFE066;
+  outline-offset: 3px;
+}
+
+.sound-btn:disabled,
+.secondary-btn:disabled,
+.primary-pill-btn:disabled,
+.blow-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none;
+  filter: saturate(0.75);
+}
+.blow-ring-track {
+  fill: none;
+  stroke: rgba(4, 14, 32, 0.38);
+  stroke-width: 8;
+}
+
+.blow-ring-fill {
+  fill: none;
+  stroke: #7AE8E0;
+  stroke-width: 8;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgba(122, 232, 224, 0.5));
+  transition: stroke 0.2s ease;
+}
+
+.blow-ring-wrap.is-holding .blow-ring-fill {
+  stroke: #FFE066;
+  filter: drop-shadow(0 0 8px rgba(255, 224, 102, 0.65));
+}
+
+/* Spherical 3D Toy/Clay Orb */
+.blow-btn {
+  border: 1.5px solid rgba(168, 100, 6, 0.3);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 34% 26%, #FFE896 0%, #F4AC20 55%, #D6860A 100%);
+  color: #341C10;
+  box-shadow:
+    inset 0 4px 8px rgba(255, 250, 224, 0.88),
+    inset 0 -6px 12px rgba(146, 82, 4, 0.32),
+    0 6px 14px rgba(4, 14, 32, 0.34),
+    0 14px 26px rgba(4, 14, 32, 0.4);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.14s ease,
+              background 0.15s ease;
+}
+
+.blow-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: radial-gradient(circle at 34% 26%, #FFF0B3 0%, #FFBA33 55%, #E0910E 100%);
+}
+
+.blow-btn:active,
+.blow-btn.is-holding {
+  transform: translateY(2px) scale(0.94);
+  background: radial-gradient(circle at 40% 35%, #FFE07D 0%, #EDA218 55%, #C97C06 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(146, 82, 4, 0.38),
+    inset 0 -2px 5px rgba(255, 240, 180, 0.45),
+    0 2px 6px rgba(4, 14, 32, 0.32);
+}/* Ocean Depth: อุ่นเล็กน้อยด้านบน-กลาง ลึกเข้มด้านขอบและด้านล่าง (Pure CSS gradient) */
+
+/* Softer Volumetric Light Beams (Static blur + screen blend; ไม่ animate filter) */
+.light-beam {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 224, 156, 0.16) 0%,
+    rgba(122, 232, 224, 0.06) 46%,
+    transparent 82%
+  );
+  filter: blur(28px);
+  mix-blend-mode: screen;
+}/* Warm Ambient Halo + Contact Shadow ใต้ตัวละครและเค้ก (Pure radial-gradient, GPU-free) */
+
+/* Soft 3D additions (Frontend) */
+/* Let the ring glow (drop-shadow) paint outside the SVG box instead of being cut */
+.blow-progress-svg {
+  overflow: visible;
+}/* Card shadows reach ~48px below the last card: a little more room at the bottom of the scroll */
+
+
+/* ==========================================================================
+   v4 — Two Screens on One Page (brief.md "Scope (v4 — 2 Screens)")
+   style-guide.md §8 (continuous seabed), §9 (Screen 1), §10 (lights), §11 (envelope)
+   --------------------------------------------------------------------------
+   Floor rule: the seabed image fills the stage height on every screen narrower
+   than 1376:768, so its sand horizon sits at ~48% of the screen. Each viewport
+   sets --floor (where the fins / stool legs stand) below that horizon, and each
+   character image has a fixed height whose bottom edge is placed exactly on --floor.
+   ========================================================================== */
+
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  /* Mobile portrait base (390x844): fins at 55%, sand horizon at ~49% (stands clearly on the sand) */
+  --floor: 55dvh;
+  --char-h: clamp(150px, 34dvh, 265px);   /* 640 -> 218px, 844 -> 265px (§8.3) */
+  --scene-h: clamp(160px, 36dvh, 280px);  /* 640 -> 230px, 844 -> 280px (§8.3) */
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* --- Layer 0: continuous seabed image (both screens) --- */
+.seabed-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #08243C;
+  background-image: url("assets/seabed-bg.jpg");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: 50% 48%;
+  pointer-events: none;
+}
+
+/* Light caustic shimmer over the sand (small, transform/opacity only; off for reduced motion) */
+.seabed-caustics {
+  position: absolute;
+  inset: 46% 0 0 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 28% 18% at 28% 48%, rgba(168, 244, 255, 0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 32% 20% at 68% 58%, rgba(255, 224, 156, 0.50) 0%, transparent 72%);
+  animation: causticShimmer 7s ease-in-out infinite alternate;
+}
+
+@keyframes causticShimmer {
+  0%   { transform: translateX(-2%) scale(0.99); opacity: 0.16; }
+  100% { transform: translateX(2%)  scale(1.02); opacity: 0.26; }
+}
+
+.light-beams {
+  z-index: 1;
+  opacity: 0.55;
+}
+
+.fx-canvas {
+  z-index: 2;
+}
+
+.sound-btn {
+  z-index: 30;
+}
+
+/* --- Screens --- */
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.screen.is-leaving  { opacity: 0; transform: translateY(-14px) scale(0.98); pointer-events: none; }
+.screen.is-entering { opacity: 0; transform: translateY(14px) scale(0.98); }
+.screen.is-active   { opacity: 1; transform: translateY(0) scale(1); }
+
+/* Character column: its bottom edge IS the floor line */
+.stage-col {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--floor);
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* UI column: under the floor in portrait, right half in landscape */
+.ui-col {
+  position: absolute;
+  top: calc(var(--floor) + 14px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 0 16px max(14px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;            /* never clipped: scrolls if a tiny screen needs it */
+  overscroll-behavior: contain;
+  touch-action: pan-y;         /* #btn-blow keeps touch-action: none, so a hold never scrolls */
+}
+
+/* --- Characters standing on the sand (no float animation: feet stay planted) --- */
+.character-stage,
+.cake-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+
+.boss-img {
+  display: block;
+  position: relative;
+  z-index: 2;
+  height: var(--char-h);
+  width: auto;
+  max-width: none;
+  max-height: none;
+  animation: none;
+}
+
+.scene-img {
+  height: var(--scene-h);
+  width: auto;
+  max-width: none;
+  max-height: none;
+}
+
+.scene-img--blow {
+  height: 100%;
+  width: 100%;
+}
+
+.cake-wrapper {
+  z-index: 2;
+}
+
+/* PNG edge blending: warm top light + teal-blue rim bounce (§8.2) */
+.boss-img,
+.scene-img {
+  filter:
+    drop-shadow(0 0 8px rgba(122, 232, 224, 0.22))
+    drop-shadow(0 -2px 10px rgba(255, 218, 148, 0.16))
+    drop-shadow(0 12px 20px rgba(4, 14, 32, 0.45));
+}
+
+/* Contact shadows under fins and stool legs (% of the image box, §8.2) */
+.contact-shadow {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse, rgba(6, 18, 32, 0.65) 0%, rgba(6, 18, 32, 0.22) 55%, transparent 78%);
+}
+.character-stage .shadow-fin-left  { left: 26%; bottom: 1.5%; width: 34%; height: 14px; transform: translateX(-50%) rotate(-4deg); }
+.character-stage .shadow-fin-right { left: 74%; bottom: 1.5%; width: 34%; height: 14px; transform: translateX(-50%) rotate(4deg); }
+.cake-stage .shadow-fin-left    { left: 19%; bottom: 2.5%; width: 26%; height: 13px; transform: translateX(-50%) rotate(-5deg); }
+.cake-stage .shadow-fin-right   { left: 81%; bottom: 2.5%; width: 26%; height: 13px; transform: translateX(-50%) rotate(5deg); }
+.cake-stage .shadow-stool-left  { left: 37%; bottom: 1.0%; width: 14%; height: 10px; transform: translateX(-50%); }
+.cake-stage .shadow-stool-right { left: 63%; bottom: 1.0%; width: 14%; height: 10px; transform: translateX(-50%); }
+
+/* --- Screen 1: inline name card (§9) --- */
+.name-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 360px;
+  padding: 20px 20px;
+  flex-shrink: 0;
+}
+
+.name-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #482814;
+}
+
+.name-card-subtitle {
+  margin: -4px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #6E472B;
+}
+
+.name-card-label {
+  margin-bottom: -4px;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #482814;
+}
+
+.name-input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  font-family: var(--font-body);
+  font-size: 1rem;             /* >= 16px: iOS does not zoom on focus */
+  font-weight: 700;
+  text-align: center;
+}
+
+.name-hint {
+  margin: -4px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #6E472B;
+}
+
+.name-next-btn {
+  width: 100%;
+  min-height: 50px;
+  font-size: 1rem;
+}
+
+/* --- Screen 2: lights off / on (§10) --- */
+.lights-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;                  /* over the scene, under the controls (z 3) and Sound (z 30) */
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--candle-x, 50%) var(--candle-y, 38%),
+    rgba(255, 214, 128, 0.14) 0%,
+    rgba(255, 152, 56, 0.06) 15%,
+    rgba(4, 12, 26, 0.76) 36%,
+    rgba(2, 8, 18, 0.93) 66%
+  );
+  transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stage.is-lights-off .lights-vignette {
+  opacity: 1;
+  animation: candleRoomFlicker 2.4s ease-in-out infinite alternate;
+}
+
+.stage.is-lights-off .blow-hint {
+  color: #FFF9EE;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes candleRoomFlicker {
+  0%   { opacity: 0.96; transform: scale(1); }
+  35%  { opacity: 1.00; transform: scale(1.015); }
+  70%  { opacity: 0.93; transform: scale(0.985); }
+  100% { opacity: 0.98; transform: scale(1.01); }
+}
+
+.blow-hint {
+  min-height: 1.4em;
+}
+
+.celebrate-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #FFF9EE;
+  text-align: center;
+  text-shadow: 0 2px 10px rgba(4, 14, 32, 0.8);
+  animation: celebrateIn 0.6s ease both;
+}
+
+@keyframes celebrateIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Screen 2: Soft 3D envelope (§11.1) --- */
+.envelope-wrap {
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  max-width: 340px;
+  flex-shrink: 0;
+  perspective: 900px;
+  animation: envelopePopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes envelopePopIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.9); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.envelope-btn {
+  position: relative;
+  width: 100%;
+  min-height: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  /* Address starts below the seal: flap 64px + half seal 15px + 9px gap = 88px.
+     A long name wraps and the envelope grows downward, never into the seal. */
+  padding: 88px 16px 14px;
+  border-radius: 22px;
+  border: 1.5px solid rgba(52, 28, 16, 0.16);
+  background: linear-gradient(180deg, #FFFDF8 0%, #FCF0DC 55%, #EAD2AF 100%);
+  color: #482814;
+  font-family: var(--font-display);
+  cursor: pointer;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.92),
+    inset 0 -5px 10px rgba(110, 71, 43, 0.18),
+    0 6px 14px rgba(4, 14, 32, 0.32),
+    0 16px 32px rgba(4, 14, 32, 0.44);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease,
+              opacity 0.3s ease 0.35s, visibility 0s linear 0.65s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.envelope-btn:hover  { transform: translateY(-3px); }
+.envelope-btn:active { transform: translateY(2px) scale(0.97); }
+.envelope-btn:focus-visible { outline: 3px solid #FFE066; outline-offset: 4px; }
+
+.envelope-flap {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 64px;                /* fixed, so the flap point and seal never move onto the address */
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(180deg, #F8E9CF 0%, #EBD3AE 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.envelope-seal {
+  position: absolute;
+  left: 50%;
+  top: 64px;                   /* on the flap point */
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFB38A 0%, #E8603C 70%);
+  color: #FFF9EE;
+  font-size: 14px;
+  line-height: 1;
+  box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 2px 5px rgba(110, 40, 20, 0.35);
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.envelope-to {
+  max-width: 100%;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.envelope-tap {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #6E472B;
+}
+
+.envelope-wrap.is-open .envelope-flap { transform: rotateX(180deg); }
+.envelope-wrap.is-open .envelope-seal { opacity: 0; }
+.envelope-wrap.is-open .envelope-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* --- Screen 2: the letter (§11.1–11.2) — a panel that scrolls inside itself --- */
+.letter-paper {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: calc(50% + 18px);       /* clears the Sound button at the top */
+  translate: -50% -50%;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - 88px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #FCF0DC 100%);
+  border: 1.5px solid rgba(52, 28, 16, 0.14);
+  border-radius: 22px;
+  padding: 18px 20px;
+  color: #482814;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.95),
+    0 12px 28px rgba(4, 14, 32, 0.42);
+  transform: translateY(18px) scale(0.96);
+  opacity: 0;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+              opacity 0.38s ease 0.12s;
+}
+
+.letter-paper.is-open {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+.letter-paper:focus { outline: none; }
+.letter-paper:focus-visible { outline: 3px solid #FFE066; outline-offset: 4px; }
+
+.letter-heading {
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  color: #482814;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.letter-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(36dvh, 240px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: #482814;
+  padding-right: 4px;
+}
+
+.letter-body:focus-visible { outline: 2px solid #F4AC20; outline-offset: 2px; border-radius: 8px; }
+
+.letter-lines p { margin: 0 0 8px; }
+
+.letter-signoff,
+.letter-sender {
+  margin: 10px 0 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.letter-sender { margin-top: 0; }
+
+.letter-hint {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  text-align: center;
+  color: #6E472B;
+}
+
+.letter-actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* "Change name" — Soft 3D mini pill (§11.2) */
+.change-name-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(52, 28, 16, 0.15);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FCF0DC 60%, #EED8B6 100%);
+  color: #482814;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2.5px 5px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 6px rgba(110, 71, 43, 0.16),
+    0 3px 6px rgba(4, 14, 32, 0.2);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+.change-name-link:hover  { transform: translateY(-2px); }
+.change-name-link:active { transform: translateY(2px) scale(0.97); }
+.change-name-link:focus-visible { outline: 3px solid #FFE066; outline-offset: 3px; }
+
+/* --- Hide UI for Screenshot: every control goes, the letter stays (instant, no layout shift) --- */
+.stage.screenshot-clean .sound-btn,
+.stage.screenshot-clean .letter-actions,
+.stage.screenshot-clean .letter-hint {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ==========================================================================
-   Desktop Landscape (>= 768px & >= 501px height, e.g. 1280x800)
+   Per-viewport floor & sizes (style-guide.md §8.3)
    ========================================================================== */
 
-@media (min-width: 768px) and (min-height: 501px) and (orientation: landscape) {
-  .stage {
-    max-width: 960px;
-    height: min(92dvh, 740px);
-    border-radius: 28px;
-    border: 4px solid rgba(252, 240, 220, 0.16);
-    box-shadow: 0 24px 64px rgba(4, 10, 28, 0.65);
-  }
-
-  .showcase {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 28px;
-    padding: 56px 36px 28px;
-    overflow: hidden;
-  }
-
-  .part-greeting {
-    flex: 0 0 46%;
-    gap: 16px;
-  }
-
-  .part-cake {
-    flex: 0 0 50%;
-    gap: 14px;
-  }
-
-  .boss-img {
-    max-height: 320px;
-  }
-
-  .scene-img {
-    max-height: 360px;
-  }
-
-  .cream-card {
-    max-width: 400px;
-    padding: 18px 22px;
-  }
-
-  .greeting-title {
-    font-size: 2.125rem;
-  }
-
-  .greeting-subtitle {
-    font-size: 1.0625rem;
-  }
-}
-
-/* ==========================================================================
-   Mobile Landscape (max-height: 500px & orientation: landscape, e.g. 844x390)
-   ========================================================================== */
-
-@media (max-height: 500px) and (orientation: landscape) {
-  .stage {
-    max-width: 100%;
-    height: 100dvh;
-    border-radius: 0;
-    border: none;
-  }
-
-  .sound-btn {
-    top: 8px;
-    right: 12px;
-  }
-
-  .showcase {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 46px 20px 10px;
-  }
-
-  .part-greeting {
-    flex: 0 0 45%;
-    gap: 8px;
-  }
-
-  .part-cake {
-    flex: 0 0 52%;
-    gap: 6px;
-  }
-
-  .boss-img {
-    max-height: 150px;
-  }
-
-  .scene-img {
-    max-height: 160px;
-  }
-
-  .cream-card {
-    max-width: 340px;
-    padding: 10px 14px;
-  }
-
-  .greeting-title {
-    font-size: 1.375rem;
-  }
-
-  .greeting-subtitle {
-    font-size: 0.8125rem;
-  }
-
+/* 360x640 and other short phones */
+@media (orientation: portrait) and (max-height: 700px) {
+  .seabed-bg { background-position: 50% 42%; }
+  .name-card { gap: 7px; padding: 14px 18px; }
+  .name-card-title { font-size: 21px; }
+  .name-card-subtitle { font-size: 14px; }
+  .name-next-btn { min-height: 46px; }
   .blow-ring-wrap,
-  .blow-progress-svg {
-    width: 98px;
-    height: 98px;
-  }
+  .blow-progress-svg { width: 100px; height: 100px; }
+  .blow-btn { width: 78px; height: 78px; font-size: 0.875rem; }
+  .letter-actions .primary-pill-btn,
+  .letter-actions .secondary-btn,
+  .change-name-link { min-height: 42px; }
+}
 
-  .blow-btn {
-    width: 76px;
-    height: 76px;
-    font-size: 0.8125rem;
-  }
-
-  .wish-input {
-    min-height: 44px;
-    padding: 6px 10px;
-    font-size: 0.875rem;
-  }
-
-  .wish-hint {
-    font-size: 0.75rem;
-  }
-
-  .primary-pill-btn,
-  .secondary-btn {
-    min-height: 44px;
-    padding: 6px 12px;
-    font-size: 0.8125rem;
+/* Portrait (360x640, 390x844, 768x1024): the open letter sits BELOW Boss's face and cake.
+   It is anchored to the bottom and may only rise to 70% of the scene image height
+   (the cake), so face -> candle -> cake stay visible; the letter body scrolls inside. */
+@media (orientation: portrait) {
+  .letter-paper {
+    top: auto;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    translate: -50% 0;
+    max-height: calc(100dvh - var(--floor) + var(--scene-h) * 0.30 - 20px);
   }
 }
 
+@media (orientation: portrait) and (max-height: 700px) {
+  .letter-paper { padding: 14px 16px; gap: 8px; }
+  .letter-heading { font-size: 20px; }
+  .letter-body { font-size: 0.875rem; line-height: 1.5; }
+}
+
+/* 768x1024 tablet portrait */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 900px) {
+  :root {
+    --floor: 54dvh;
+    --char-h: 350px;
+    --scene-h: 370px;
+  }
+  .seabed-bg { background-position: 50% 52%; }
+  .name-card { max-width: 440px; }
+  .letter-paper { width: min(440px, calc(100% - 48px)); }
+  .letter-heading { font-size: 26px; }
+}
+
+/* All landscape: character left, UI right, on the same sand */
+@media (orientation: landscape) {
+  .stage-col {
+    right: auto;
+    width: 50%;
+  }
+  .ui-col {
+    top: 0;
+    left: 50%;
+    padding: 64px 20px max(14px, env(safe-area-inset-bottom)) 12px;
+    justify-content: center;
+    justify-content: safe center;
+  }
+  .letter-paper {
+    left: auto;
+    right: max(16px, 3vw);
+    translate: 0 -50%;
+    width: min(420px, calc(50% - 28px));
+  }
+}
+
+/* 844x390 mobile landscape */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --floor: 93dvh;
+    --char-h: min(230px, 62dvh);
+    --scene-h: min(245px, 66dvh);
+  }
+  .seabed-bg { background-position: 50% 62%; }
+  .sound-btn { top: 8px; right: 12px; }
+  .ui-col { padding-top: 60px; gap: 6px; }
+  .name-card { gap: 6px; padding: 12px 16px; }
+  .name-card-title { font-size: 19px; }
+  .name-card-subtitle { font-size: 13px; }
+  .name-input { min-height: 44px; }
+  .name-next-btn { min-height: 44px; }
+  .blow-ring-wrap,
+  .blow-progress-svg { width: 98px; height: 98px; }
+  .blow-btn { width: 76px; height: 76px; font-size: 0.8125rem; }
+  .letter-paper {
+    top: calc(50% + 26px);
+    max-height: calc(100dvh - 72px);
+    padding: 12px 16px;
+    gap: 6px;
+  }
+  .letter-heading { font-size: 19px; }
+  .letter-body { max-height: 120px; font-size: 0.875rem; line-height: 1.5; }
+  .letter-actions .primary-pill-btn,
+  .letter-actions .secondary-btn,
+  .change-name-link { min-height: 40px; padding-top: 4px; padding-bottom: 4px; }
+}
+
+/* 1280x800 desktop / larger landscape */
+@media (orientation: landscape) and (min-height: 501px) {
+  :root {
+    --floor: 82dvh;
+    --char-h: min(390px, 50dvh);
+    --scene-h: min(400px, 52dvh);
+  }
+  .seabed-bg { background-position: 50% 65%; }
+  .stage-col { left: 4%; width: 46%; }
+  .ui-col { padding-right: 6%; }
+  .name-card { max-width: 400px; }
+  .letter-heading { font-size: 26px; }
+}
+
 /* ==========================================================================
-   Reduced Motion Accessibility
+   Reduced Motion
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .boss-img,
   .flame-body,
   .flame-glow,
-  .smoke-puff {
+  .smoke-puff,
+  .seabed-caustics,
+  .celebrate-line,
+  .envelope-wrap {
     animation: none !important;
+  }
+  .stage.is-lights-off .lights-vignette {
+    animation: none !important;
+  }
+  .lights-vignette {
+    transition: opacity 0.25s ease;
   }
   .light-beam {
     opacity: 0.45;
+  }
+  .screen,
+  .screen.is-leaving,
+  .screen.is-entering,
+  .screen.is-active {
+    transform: none !important;
+    transition: opacity 0.18s ease !important;
+  }
+  .letter-paper,
+  .letter-paper.is-open {
+    transform: none !important;
+    transition: opacity 0.2s ease !important;
+  }
+  .envelope-flap {
+    transition: none !important;
+  }
+  .sound-btn,
+  .secondary-btn,
+  .primary-pill-btn,
+  .blow-btn,
+  .wish-input,
+  .envelope-btn,
+  .change-name-link {
+    transition-duration: 0.01ms !important;
   }
 }

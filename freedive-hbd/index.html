@@ -4,23 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Freedive to Your Wish — Happy Birthday, Boss!</title>
+  <title>Happy Birthday, Boss! · Freedive to Your Wish</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="preload" as="image" href="assets/seabed-bg.jpg" />
   <link rel="preload" as="image" href="assets/boss-front-ready.png" />
   <link rel="preload" as="image" href="assets/boss-front-blow.png" />
   <script defer src="assets/particles.js"></script>
   <script defer src="assets/sound-fx.js"></script>
   <script defer src="data.js"></script>
+  <script defer src="name-entry.js"></script>
+  <script defer src="screen-flow.js"></script>
   <script defer src="blow-scene.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <main id="app-stage" class="stage" aria-label="Happy Birthday, Boss!">
-    <!-- Deep Teal / Navy Backdrop & Volumetric Light Beams -->
-    <div class="ocean-bg" aria-hidden="true"></div>
+  <main id="app-stage" class="stage" data-screen="1" data-phase="name">
+    <!-- Continuous Pixar-style seabed (both screens) -->
+    <div class="seabed-bg" aria-hidden="true"></div>
+    <div class="seabed-caustics" aria-hidden="true"></div>
     <div class="light-beams" aria-hidden="true">
       <span class="light-beam beam-1"></span>
       <span class="light-beam beam-2"></span>
@@ -35,38 +39,62 @@
       <span class="sound-label-off">Sound: Off</span>
     </button>
 
-    <!-- 2-Part Single Page Showcase -->
-    <div class="showcase">
-      <!-- Part 1: 3D Boss Freediver & Greeting Card -->
-      <section class="part-greeting" aria-labelledby="greeting-title">
+    <!-- ============ Screen 1 — Character & Name ============ -->
+    <section id="screen-1" class="screen screen-1 is-active" aria-label="Choose the birthday diver's name">
+      <div class="stage-col">
         <div class="character-stage">
-          <div class="floor-glow" aria-hidden="true"></div>
+          <span class="contact-shadow shadow-fin-left" aria-hidden="true"></span>
+          <span class="contact-shadow shadow-fin-right" aria-hidden="true"></span>
           <img
+            id="screen1-img"
             src="assets/boss-freediver.png"
-            alt="3D illustration of Boss in freediving gear"
+            alt="3D birthday diver in freediving gear, smiling for Boss"
             class="boss-img"
             width="700"
             height="991"
+            draggable="false"
           />
         </div>
+      </div>
 
-        <div class="cream-card greeting-card">
-          <h1 id="greeting-title" class="greeting-title">Happy Birthday, Boss!</h1>
-          <p id="greeting-subtitle" class="greeting-subtitle">
-            Wishing you calm waters, deep breaths, and a year full of warm moments.
-          </p>
-        </div>
-      </section>
+      <div class="ui-col">
+        <form id="name-form" class="cream-card name-card" novalidate>
+          <h1 id="name-title" class="name-card-title">Who's diving today?</h1>
+          <p id="name-subtitle" class="name-card-subtitle">Type a name, take a deep breath.</p>
+          <label id="name-label" for="name-input" class="name-card-label">Birthday diver</label>
+          <input
+            id="name-input"
+            class="name-input wish-input"
+            type="text"
+            name="name"
+            maxlength="24"
+            autocomplete="off"
+            autocapitalize="words"
+            spellcheck="false"
+            enterkeyhint="go"
+            aria-describedby="name-empty-hint name-max-hint"
+            placeholder="Boss"
+          />
+          <p id="name-empty-hint" class="name-hint">No name? We'll dive in as Boss.</p>
+          <p id="name-max-hint" class="name-hint" hidden>Up to 24 characters</p>
+          <button id="btn-next" type="submit" class="primary-pill-btn name-next-btn">Dive to the Cake</button>
+        </form>
+      </div>
+    </section>
 
-      <!-- Part 2: 3D Cake, Candle Flame, Hold-to-Blow & Wish Card -->
-      <section class="part-cake" aria-label="Birthday cake and wish">
+    <!-- ============ Screen 2 — Dark Candle → Lights On → Envelope → Letter ============ -->
+    <section id="screen-2" class="screen screen-2" aria-label="Birthday candle for Boss" hidden>
+      <div class="stage-col">
         <div id="cake-stage" class="cake-stage">
-          <div class="floor-glow cake-glow" aria-hidden="true"></div>
+          <span class="contact-shadow shadow-fin-left" aria-hidden="true"></span>
+          <span class="contact-shadow shadow-fin-right" aria-hidden="true"></span>
+          <span class="contact-shadow shadow-stool-left" aria-hidden="true"></span>
+          <span class="contact-shadow shadow-stool-right" aria-hidden="true"></span>
           <div id="cake-wrapper" class="cake-wrapper state-lit">
             <img
               id="scene-ready"
               src="assets/boss-front-ready.png"
-              alt="3D illustration of Boss facing you with a birthday cake and one candle"
+              alt="3D birthday diver facing you with a cake and one lit candle"
               class="scene-img scene-img--ready"
               width="845"
               height="1175"
@@ -75,7 +103,7 @@
             <img
               id="scene-blow"
               src="assets/boss-front-blow.png"
-              alt=""
+              alt="3D birthday diver puffing their cheeks to blow out the candle"
               aria-hidden="true"
               class="scene-img scene-img--blow"
               width="845"
@@ -99,14 +127,21 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- Lights off: dark room lit only by the candle (above the scene, under the controls) -->
+      <div id="lights-vignette" class="lights-vignette" aria-hidden="true"></div>
+
+      <div class="ui-col">
+        <p id="celebrate-line" class="celebrate-line" hidden>Your wish is bubbling up!</p>
 
         <!-- Hold to Blow Controls -->
         <div id="blow-controls" class="blow-controls">
           <div id="blow-ring-wrap" class="blow-ring-wrap">
-            <button id="btn-blow" type="button" class="blow-btn" aria-label="Hold to Blow">
+            <button id="btn-blow" type="button" class="blow-btn" aria-label="Hold to blow out the candle">
               Hold to<br />Blow
             </button>
-            <svg class="blow-progress-svg" viewBox="0 0 112 112" aria-hidden="true">
+            <svg class="blow-progress-svg" viewBox="0 0 112 112" role="progressbar" aria-label="Blowing progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
               <circle class="blow-ring-track" cx="56" cy="56" r="48" />
               <circle
                 id="blow-ring-fill"
@@ -119,30 +154,39 @@
               />
             </svg>
           </div>
-          <p id="blow-hint" class="blow-hint" aria-live="polite">
-            Press and hold until the ring fills up
-          </p>
+          <p id="blow-hint" class="blow-hint">Make a wish, then hold to blow.</p>
         </div>
 
-        <!-- Wish Card (Shown at 100%) -->
-        <div id="wish-card" class="cream-card wish-card is-hidden">
-          <label id="wish-label" for="wish-input" class="wish-label">Your Wish</label>
-          <textarea
-            id="wish-input"
-            class="wish-input"
-            rows="2"
-            placeholder="Make a birthday wish..."
-          ></textarea>
-          <p id="wish-hint" class="wish-hint">Capture a screenshot to keep this moment!</p>
-          <div class="wish-actions">
-            <button id="btn-screenshot-mode" type="button" class="secondary-btn">
-              Hide UI for Screenshot
-            </button>
-            <button id="btn-replay" type="button" class="primary-pill-btn">Blow Again</button>
-          </div>
+        <!-- Soft 3D Envelope -->
+        <div id="envelope-wrap" class="envelope-wrap" hidden>
+          <button id="envelope-btn" type="button" class="envelope-btn" aria-label="Open your birthday letter, Boss">
+            <span class="envelope-flap" aria-hidden="true"></span>
+            <span class="envelope-seal" aria-hidden="true">♥</span>
+            <span id="envelope-to" class="envelope-to">To Boss</span>
+            <span id="envelope-tap" class="envelope-tap">Tap to Open</span>
+          </button>
         </div>
-      </section>
-    </div>
+      </div>
+
+      <!-- Birthday Letter (scrolls inside itself) -->
+      <article id="letter" class="letter-paper" aria-labelledby="letter-heading" tabindex="-1" hidden>
+        <h2 id="letter-heading" class="letter-heading">Happy Birthday, Boss!</h2>
+        <div id="letter-body" class="letter-body" tabindex="0">
+          <div id="letter-lines" class="letter-lines"></div>
+          <p id="letter-signoff" class="letter-signoff">With love,</p>
+          <p id="letter-sender" class="letter-sender" hidden></p>
+        </div>
+        <p id="letter-hint" class="letter-hint">Screenshot this to keep the moment.</p>
+        <div class="letter-actions">
+          <button id="btn-replay" type="button" class="primary-pill-btn">Blow Again</button>
+          <button id="btn-screenshot-mode" type="button" class="secondary-btn">Hide UI for Screenshot</button>
+          <button id="btn-change-name" type="button" class="change-name-link">Change name</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Screen-reader announcements (candle out) -->
+    <p id="sr-live" class="sr-only" aria-live="polite"></p>
 
     <button id="btn-restore-ui" type="button" class="restore-ui-btn">Show UI</button>
   </main>
