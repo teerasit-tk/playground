@@ -297,6 +297,7 @@
       const T = reducedMotion() ? CONFIG.intro.reduced : CONFIG.intro;
       const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
       introActive = true;
+      nameInput.blur();
       dimIntroText.textContent = data.intro.dimText;
       srLive.textContent = data.intro.dimText;
       stage.classList.add('is-intro-silhouette', 'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-black');
