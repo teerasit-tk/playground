@@ -10,7 +10,7 @@
 
   // ===== Letter sender — fill in later. Empty (or "[Sender name]") hides the line; =====
   // ===== the letter then ends with just "With love,".                              =====
-  const SENDER_NAME = '';
+  const SENDER_NAME = 'TK'; // given by the user
 
   global.FREEDIVE_CONFIG = {
     defaultName: 'Boss',
@@ -32,7 +32,8 @@
 
     // Shown on a black screen after the name is set (Screen 1 -> candle)
     intro: {
-      dimText: 'Turning off the lights...'
+      diveText: 'Diving down...',
+      lightText: 'Lighting the candle...'
     },
 
     blow: {

@@ -23,7 +23,7 @@
 
     // Flame (CSS vars on the wrapper). The mouth sits just above the wick,
     // so the flame mostly flattens and squashes; the sideways lean stays small.
-    maxLeanDeg: 9,
+    maxLeanDeg: 16,
 
     // Wind / bubbles: short and subtle. Sizes are in % of image height.
     windPerSecond: [8, 22],      // at 0% .. 100%

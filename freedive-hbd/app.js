@@ -12,15 +12,18 @@
   const CONFIG = {
     holdDurationMs: 2000,
     decayDurationMs: 1200,
-    ringRadius: 48,
+    ringRadius: 58,   // matches the SVG circle r in index.html
     screenSwapMs: 380,       // matches .screen transition (§9)
     celebrateDelayMs: 750,   // smoke/bubble transition before "Your wish is bubbling up!"
     lightsOnToEnvelopeMs: 2200, // flame out -> smoke/bubbles -> celebrate line -> envelope pops
     letterFocusDelayMs: 520,
-    // Intro after the name (ms from submit): black -> text -> silhouette -> flame spark -> warm glow -> controls
+    // Intro after the name (ms from submit): black -> "Diving down..." -> "Lighting the candle..." ->
+    // silhouette -> flame spark -> warm glow -> controls
     intro: {
-      textInAt: 500, swapAt: 1500, textOutAt: 2800, blackOutAt: 3500, flameAt: 4000, glowAt: 4150, controlsAt: 4800,
-      reduced: { textInAt: 250, swapAt: 400, textOutAt: 1600, blackOutAt: 2000, flameAt: 2300, glowAt: 2350, controlsAt: 2600 }
+      text1At: 400, swapAt: 1500, text1OutAt: 1650, text2At: 2150, text2OutAt: 3500,
+      blackOutAt: 3800, flameAt: 4300, glowAt: 4450, controlsAt: 5100,
+      reduced: { text1At: 200, swapAt: 400, text1OutAt: 1100, text2At: 1250, text2OutAt: 2100,
+        blackOutAt: 2400, flameAt: 2700, glowAt: 2750, controlsAt: 3000 }
     }
   };
 
@@ -93,6 +96,7 @@
     let lastTime = 0;
     let phaseTimer = null;
     let celebrateTimer = null;
+    let letterFadeTimer = null;
     let letterTimer = null;
     let swapTimer = null;
     let introTimers = [];
@@ -181,7 +185,13 @@
     }
 
     /* ---------- Hold to Blow (unchanged behaviour) ---------- */
+    /** Flame flicker speed band (CSS data-band): faster as the hold progresses. */
+    function setFlameBand(p) {
+      cakeWrapper.dataset.band = p < 0.34 ? '1' : p < 0.67 ? '2' : '3';
+    }
+
     function setCakeState(state) {
+      delete cakeWrapper.dataset.band;
       cakeWrapper.classList.remove('state-lit', 'state-flickering', 'state-extinguished');
       cakeWrapper.classList.add('state-' + state);
     }
@@ -218,6 +228,7 @@
         blowProgress = Math.min(1, blowProgress + dt / CONFIG.holdDurationMs);
         renderProgress();
         scene.setProgress(blowProgress);
+        setFlameBand(blowProgress);
         if (blowProgress >= 1) {
           finishBlow();
           return;
@@ -245,6 +256,7 @@
       blowRingWrap.classList.add('is-holding');
       blowHint.textContent = data.blow.hintHolding;
       setCakeState('flickering');
+      setFlameBand(blowProgress);
       scene.setProgress(blowProgress); // instant swap to the blow pose
       setPoseA11y(true);
       sfx.startBlowLoop();
@@ -279,6 +291,15 @@
       flow.go('lightsOn');
     }
 
+    /* ---------- Letter: fade the bottom edge only while there is more to scroll ---------- */
+    const letterBodyEl = letter.querySelector('.letter-body');
+    function updateLetterFade() {
+      const more = letterBodyEl.scrollHeight - letterBodyEl.clientHeight - letterBodyEl.scrollTop > 2;
+      letterBodyEl.classList.toggle('has-more', more);
+    }
+    letterBodyEl.addEventListener('scroll', updateLetterFade, { passive: true });
+    window.addEventListener('resize', updateLetterFade);
+
     /* ---------- Phase handlers ---------- */
     const INTRO_CLASSES = [
       'is-intro-black', 'is-intro-text', 'is-intro-silhouette',
@@ -298,12 +319,18 @@
       const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
       introActive = true;
       nameInput.blur();
-      dimIntroText.textContent = data.intro.dimText;
-      srLive.textContent = data.intro.dimText;
+      dimIntroText.textContent = data.intro.diveText;
+      srLive.textContent = data.intro.diveText;
       stage.classList.add('is-intro-silhouette', 'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-black');
-      at(T.textInAt, () => stage.classList.add('is-intro-text'));
+      at(T.text1At, () => stage.classList.add('is-intro-text'));
       at(T.swapAt, () => { showScreen(screen2); updateCandleLight(); });
-      at(T.textOutAt, () => stage.classList.remove('is-intro-text'));
+      at(T.text1OutAt, () => stage.classList.remove('is-intro-text'));
+      at(T.text2At - 50, () => {
+        dimIntroText.textContent = data.intro.lightText; // swapped while invisible
+        srLive.textContent = data.intro.lightText;
+      });
+      at(T.text2At, () => stage.classList.add('is-intro-text'));
+      at(T.text2OutAt, () => stage.classList.remove('is-intro-text'));
       at(T.blackOutAt, () => stage.classList.remove('is-intro-black'));
       at(T.flameAt, () => {
         stage.classList.remove('is-intro-flame-hold');
@@ -326,6 +353,7 @@
       clearIntro();
       clearTimeout(phaseTimer);
       clearTimeout(celebrateTimer);
+      clearTimeout(letterFadeTimer);
       clearTimeout(letterTimer);
       phaseTimer = celebrateTimer = letterTimer = null;
     }
@@ -412,6 +440,8 @@
           letter.querySelector('.letter-body').scrollTop = 0;
           void letter.offsetWidth;
           letter.classList.add('is-open');
+          updateLetterFade();
+          letterFadeTimer = setTimeout(updateLetterFade, 700); // after the open transition
           letterTimer = setTimeout(() => {
             try { letter.focus({ preventScroll: true }); } catch (_) { letter.focus(); }
           }, reducedMotion() ? 0 : CONFIG.letterFocusDelayMs);
