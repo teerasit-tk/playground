@@ -428,7 +428,9 @@ body {
   line-height: 1.4;
   color: #D8F4FF;
   text-align: center;
-}/* Wish Card */
+}
+
+/* Wish Card */
 
 .wish-input {
   width: 100%;
@@ -490,7 +492,9 @@ body {
 .secondary-btn:hover {
   background: #FFFFFF;
   transform: translateY(-1px);
-}/* Screenshot Clean Mode */
+}
+
+/* Screenshot Clean Mode */
 
 .stage.screenshot-clean .sound-btn {
   opacity: 0;
@@ -1674,4 +1678,68 @@ body {
   .letter-heading {
     margin-top: 6px;
   }
+}
+
+/* ==========================================================================
+   Intro after the name: fade to black, "ขออนุญาตปิดไฟนะครับ", candle lights from the dark
+   (app.js startIntro; timings in CONFIG.intro)
+   ========================================================================== */
+.dim-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 25;                 /* over screens and controls, under the Sound button (z 30) */
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.8s ease;
+}
+.stage.is-intro-black .dim-intro {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 1.4s ease;
+}
+.dim-intro-text {
+  margin: 0;
+  max-width: 18em;
+  text-align: center;
+  font-family: 'Mali', 'Prompt', var(--font-body, sans-serif);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 5.5vw, 2.1rem);
+  line-height: 1.6;
+  color: #FFF1D6;
+  text-shadow: 0 0 18px rgba(255, 190, 110, 0.35);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+.stage.is-intro-text .dim-intro-text {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+/* Candle ignites and the Hold to Blow button appears only after the room is dark */
+.stage.is-intro-igniting .cake-flame {
+  transition: opacity 1.4s ease;
+}
+.stage.is-intro-flame-hold .cake-flame {
+  opacity: 0;
+  transition: none;
+}
+.stage.is-intro-ctrl-hold .blow-controls {
+  opacity: 0;
+  pointer-events: none;
+}
+.blow-controls {
+  transition: opacity 0.9s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dim-intro,
+  .stage.is-intro-black .dim-intro { transition: opacity 0.3s ease; }
+  .dim-intro-text,
+  .stage.is-intro-text .dim-intro-text { transform: none; transition: opacity 0.3s ease; }
+  .stage.is-intro-igniting .cake-flame,
+  .blow-controls { transition: opacity 0.3s ease; }
 }

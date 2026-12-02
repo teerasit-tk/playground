@@ -30,6 +30,11 @@
       nextButton: 'Dive to the Cake'
     },
 
+    // Shown on a black screen after the name is set (Screen 1 -> candle)
+    intro: {
+      dimText: 'ขออนุญาตปิดไฟนะครับ'
+    },
+
     blow: {
       hintIdle: 'Make a wish, then hold to blow.',
       button: 'Hold to\nBlow',

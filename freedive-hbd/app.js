@@ -15,7 +15,12 @@
     ringRadius: 48,
     screenSwapMs: 380,       // matches .screen transition (§9)
     lightsOnToEnvelopeMs: 1700, // flame out -> smoke -> lights on (1.2s) -> envelope pops
-    letterFocusDelayMs: 520
+    letterFocusDelayMs: 520,
+    // Intro after the name (ms from submit): black fades in, text, swap screens under black, reveal
+    intro: {
+      textInAt: 500, swapAt: 1500, textOutAt: 3000, blackOutAt: 4000, flameAt: 4400, controlsAt: 5600,
+      reduced: { textInAt: 250, swapAt: 400, textOutAt: 1800, blackOutAt: 2300, flameAt: 2400, controlsAt: 2800 }
+    }
   };
 
   const RING_CIRCUMFERENCE = 2 * Math.PI * CONFIG.ringRadius;
@@ -43,6 +48,7 @@
     const sceneReady = $('scene-ready');
     const sceneBlow = $('scene-blow');
     const vignette = $('lights-vignette');
+    const dimIntroText = $('dim-intro-text');
     const celebrateLine = $('celebrate-line');
     const blowControls = $('blow-controls');
     const blowRingWrap = $('blow-ring-wrap');
@@ -92,6 +98,8 @@
     // Letter language: 'en' (default) or 'th'. Kept through Blow Again / reopening; not across reloads.
     let letterLang = 'en';
     let swapTimer = null;
+    let introTimers = [];
+    let introActive = false; // true while the "lights off" intro runs; blocks Hold to Blow
 
     const t = (template) => window.NameEntry.fill(template, currentName);
 
@@ -243,7 +251,7 @@
     }
 
     function beginHold() {
-      if (completed || isHolding || flow.phase !== 'dark') return;
+      if (completed || isHolding || introActive || flow.phase !== 'dark') return;
       isHolding = true;
       flow.go('blowing');
       btnBlow.classList.add('is-holding');
@@ -285,7 +293,39 @@
     }
 
     /* ---------- Phase handlers ---------- */
+    const INTRO_CLASSES = ['is-intro-black', 'is-intro-text', 'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-igniting'];
+
+    function clearIntro() {
+      introTimers.forEach(clearTimeout);
+      introTimers = [];
+      introActive = false;
+      INTRO_CLASSES.forEach((c) => stage.classList.remove(c));
+    }
+
+    /** Screen 1 -> candle only: fade to black, text, fade text, light the candle from the dark. */
+    function startIntro() {
+      const T = reducedMotion() ? CONFIG.intro.reduced : CONFIG.intro;
+      const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
+      introActive = true;
+      dimIntroText.textContent = data.intro.dimText;
+      srLive.textContent = data.intro.dimText;
+      stage.classList.add('is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-black');
+      at(T.textInAt, () => stage.classList.add('is-intro-text'));
+      at(T.swapAt, () => { showScreen(screen2); updateCandleLight(); });
+      at(T.textOutAt, () => stage.classList.remove('is-intro-text'));
+      at(T.blackOutAt, () => stage.classList.remove('is-intro-black'));
+      at(T.flameAt, () => { stage.classList.add('is-intro-igniting'); stage.classList.remove('is-intro-flame-hold'); });
+      at(T.controlsAt, () => {
+        stage.classList.remove('is-intro-ctrl-hold', 'is-intro-igniting');
+        introActive = false;
+        srLive.textContent = '';
+        updateCandleLight();
+        try { btnBlow.focus({ preventScroll: true }); } catch (_) { btnBlow.focus(); }
+      });
+    }
+
     function clearTimers() {
+      clearIntro();
       clearTimeout(phaseTimer);
       clearTimeout(letterTimer);
       phaseTimer = letterTimer = null;
@@ -335,7 +375,10 @@
         case 'dark':
           if (prev === 'blowing') break; // early release: keep the decaying ring
           resetScreen2();
-          if (prev === 'name') showScreen(screen2);
+          if (prev === 'name') {
+            startIntro(); // first time only; Blow Again (letter/envelope -> dark) skips it
+            break;
+          }
           requestAnimationFrame(() => {
             updateCandleLight();
             try { btnBlow.focus({ preventScroll: true }); } catch (_) { btnBlow.focus(); }
