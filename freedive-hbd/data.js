@@ -32,7 +32,7 @@
 
     // Shown on a black screen after the name is set (Screen 1 -> candle)
     intro: {
-      dimText: 'ขออนุญาตปิดไฟนะครับ'
+      dimText: 'Turning off the lights...'
     },
 
     blow: {
@@ -51,7 +51,7 @@
       tapLabel: 'Tap to Open'
     },
 
-    // Letter text from card-draft.md: English block first, Thai block after it
+    // Letter text (English-only)
     letter: {
       heading: 'Happy Birthday, {Name}!',
       lines: [
@@ -61,16 +61,7 @@
       ],
       signoff: 'With love,',
       sender: SENDER_NAME, // shown only when not empty and not "[Sender name]"
-      screenshotHint: 'Screenshot this to keep the moment.',
-      th: {
-        heading: 'สุขสันต์วันเกิดนะ {Name}!',
-        lines: [
-          'ขอให้ปีนี้เป็นปีที่สบายใจ มีความสุข',
-          'ทำอะไรก็ราบรื่นทุกอย่าง',
-          'ขอบคุณที่เป็นตัวของตัวเองนะ ขอให้วันนี้เป็นวันที่ดีนะ'
-        ],
-        signoff: 'ด้วยรักและคิดถึง,'
-      }
+      screenshotHint: 'Screenshot this to keep the moment.'
     },
 
     buttons: {

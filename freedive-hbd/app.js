@@ -14,12 +14,13 @@
     decayDurationMs: 1200,
     ringRadius: 48,
     screenSwapMs: 380,       // matches .screen transition (§9)
-    lightsOnToEnvelopeMs: 1700, // flame out -> smoke -> lights on (1.2s) -> envelope pops
+    celebrateDelayMs: 750,   // smoke/bubble transition before "Your wish is bubbling up!"
+    lightsOnToEnvelopeMs: 2200, // flame out -> smoke/bubbles -> celebrate line -> envelope pops
     letterFocusDelayMs: 520,
-    // Intro after the name (ms from submit): black fades in, text, swap screens under black, reveal
+    // Intro after the name (ms from submit): black -> text -> silhouette -> flame spark -> warm glow -> controls
     intro: {
-      textInAt: 500, swapAt: 1500, textOutAt: 3000, blackOutAt: 4000, flameAt: 4400, controlsAt: 5600,
-      reduced: { textInAt: 250, swapAt: 400, textOutAt: 1800, blackOutAt: 2300, flameAt: 2400, controlsAt: 2800 }
+      textInAt: 500, swapAt: 1500, textOutAt: 2800, blackOutAt: 3500, flameAt: 4000, glowAt: 4150, controlsAt: 4800,
+      reduced: { textInAt: 250, swapAt: 400, textOutAt: 1600, blackOutAt: 2000, flameAt: 2300, glowAt: 2350, controlsAt: 2600 }
     }
   };
 
@@ -68,11 +69,8 @@
     const letterSignoff = $('letter-signoff');
     const letterSender = $('letter-sender');
     const letterHint = $('letter-hint');
-    const btnLangEn = $('btn-lang-en');
-    const btnLangTh = $('btn-lang-th');
     const btnReplay = $('btn-replay');
     const btnScreenshotMode = $('btn-screenshot-mode');
-    const btnRestoreUi = $('btn-restore-ui');
 
     /* ---------- Systems ---------- */
     const particles = new window.FreediveAssets.ParticleSystem(fxCanvas);
@@ -94,9 +92,8 @@
     let rafId = null;
     let lastTime = 0;
     let phaseTimer = null;
+    let celebrateTimer = null;
     let letterTimer = null;
-    // Letter language: 'en' (default) or 'th'. Kept through Blow Again / reopening; not across reloads.
-    let letterLang = 'en';
     let swapTimer = null;
     let introTimers = [];
     let introActive = false; // true while the "lights off" intro runs; blocks Hold to Blow
@@ -126,7 +123,6 @@
 
       btnReplay.textContent = data.buttons.blowAgain;
       btnScreenshotMode.textContent = data.buttons.hideUi;
-      btnRestoreUi.textContent = data.buttons.showUi;
     }
 
     /* ---------- Name-dependent copy, resolved at render time ---------- */
@@ -140,10 +136,10 @@
       letter.setAttribute('aria-label', t(data.aria.letter));
     }
 
-    /* ---------- Letter text in the selected language (textContent only) ---------- */
+    /* ---------- Letter text (English-only, textContent only) ---------- */
     function renderLetter() {
-      const copy = letterLang === 'th' ? data.letter.th : data.letter;
-      letter.setAttribute('lang', letterLang);
+      const copy = data.letter;
+      letter.setAttribute('lang', 'en');
       letterHeading.textContent = t(copy.heading);
       letterLines.textContent = '';
       copy.lines.forEach((line) => {
@@ -152,15 +148,6 @@
         letterLines.appendChild(p);
       });
       letterSignoff.textContent = copy.signoff;
-      btnLangEn.setAttribute('aria-pressed', String(letterLang === 'en'));
-      btnLangTh.setAttribute('aria-pressed', String(letterLang === 'th'));
-    }
-
-    function setLetterLang(lang) {
-      if (lang === letterLang) return;
-      letterLang = lang;
-      renderLetter();
-      letter.querySelector('.letter-body').scrollTop = 0;
     }
 
     /* ---------- Screen switch (§9 transition) ---------- */
@@ -293,7 +280,10 @@
     }
 
     /* ---------- Phase handlers ---------- */
-    const INTRO_CLASSES = ['is-intro-black', 'is-intro-text', 'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-igniting'];
+    const INTRO_CLASSES = [
+      'is-intro-black', 'is-intro-text', 'is-intro-silhouette',
+      'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-igniting', 'is-intro-glow-expand'
+    ];
 
     function clearIntro() {
       introTimers.forEach(clearTimeout);
@@ -302,21 +292,28 @@
       INTRO_CLASSES.forEach((c) => stage.classList.remove(c));
     }
 
-    /** Screen 1 -> candle only: fade to black, text, fade text, light the candle from the dark. */
+    /** Screen 1 -> candle only: fade to black, text, silhouette, flame spark, warm glow, controls. */
     function startIntro() {
       const T = reducedMotion() ? CONFIG.intro.reduced : CONFIG.intro;
       const at = (ms, fn) => introTimers.push(setTimeout(fn, ms));
       introActive = true;
       dimIntroText.textContent = data.intro.dimText;
       srLive.textContent = data.intro.dimText;
-      stage.classList.add('is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-black');
+      stage.classList.add('is-intro-silhouette', 'is-intro-flame-hold', 'is-intro-ctrl-hold', 'is-intro-black');
       at(T.textInAt, () => stage.classList.add('is-intro-text'));
       at(T.swapAt, () => { showScreen(screen2); updateCandleLight(); });
       at(T.textOutAt, () => stage.classList.remove('is-intro-text'));
       at(T.blackOutAt, () => stage.classList.remove('is-intro-black'));
-      at(T.flameAt, () => { stage.classList.add('is-intro-igniting'); stage.classList.remove('is-intro-flame-hold'); });
+      at(T.flameAt, () => {
+        stage.classList.remove('is-intro-flame-hold');
+        stage.classList.add('is-intro-igniting');
+      });
+      at(T.glowAt, () => {
+        stage.classList.remove('is-intro-silhouette');
+        stage.classList.add('is-intro-glow-expand');
+      });
       at(T.controlsAt, () => {
-        stage.classList.remove('is-intro-ctrl-hold', 'is-intro-igniting');
+        stage.classList.remove('is-intro-ctrl-hold', 'is-intro-igniting', 'is-intro-glow-expand');
         introActive = false;
         srLive.textContent = '';
         updateCandleLight();
@@ -327,8 +324,9 @@
     function clearTimers() {
       clearIntro();
       clearTimeout(phaseTimer);
+      clearTimeout(celebrateTimer);
       clearTimeout(letterTimer);
-      phaseTimer = letterTimer = null;
+      phaseTimer = celebrateTimer = letterTimer = null;
     }
 
     /** Screen 2 back to its start: dark room, candle lit, controls ready. */
@@ -391,8 +389,10 @@
           const p = getCanvasPoint(cakeFlame);
           particles.emitFinaleFireworks(p.x, p.y);
           srLive.textContent = t(data.aria.candleOut);
-          celebrateLine.hidden = false;
-          phaseTimer = setTimeout(() => flow.go('envelope'), reducedMotion() ? 400 : CONFIG.lightsOnToEnvelopeMs);
+          celebrateTimer = setTimeout(() => {
+            celebrateLine.hidden = false;
+          }, reducedMotion() ? 250 : CONFIG.celebrateDelayMs);
+          phaseTimer = setTimeout(() => flow.go('envelope'), reducedMotion() ? 600 : CONFIG.lightsOnToEnvelopeMs);
           break;
         }
 
@@ -487,15 +487,21 @@
     });
 
     btnReplay.addEventListener('click', () => flow.go('dark'));
-    btnLangEn.addEventListener('click', () => setLetterLang('en'));
-    btnLangTh.addEventListener('click', () => setLetterLang('th'));
-    btnScreenshotMode.addEventListener('click', () => {
+    btnScreenshotMode.addEventListener('click', (e) => {
+      e.stopPropagation();
       stage.classList.add('screenshot-clean');
-      try { btnRestoreUi.focus({ preventScroll: true }); } catch (_) { btnRestoreUi.focus(); }
     });
-    btnRestoreUi.addEventListener('click', () => {
+    document.addEventListener('click', (e) => {
+      if (!stage.classList.contains('screenshot-clean')) return;
+      if (e.target === btnScreenshotMode || btnScreenshotMode.contains(e.target)) return;
       stage.classList.remove('screenshot-clean');
       try { btnScreenshotMode.focus({ preventScroll: true }); } catch (_) { btnScreenshotMode.focus(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && stage.classList.contains('screenshot-clean')) {
+        stage.classList.remove('screenshot-clean');
+        try { btnScreenshotMode.focus({ preventScroll: true }); } catch (_) { btnScreenshotMode.focus(); }
+      }
     });
 
     window.addEventListener('resize', () => {

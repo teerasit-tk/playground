@@ -132,6 +132,24 @@
           x: c.x + Math.cos(a) * d, y: c.y - 2 * u + Math.sin(a) * d, r: Math.max(2, rand(0.8, 1.4) * u)
         });
       }
+      // Clear rising smoke puffs from the extinguished wick
+      for (let i = 0; i < 8; i++) {
+        particles.push({
+          kind: 'smoke', t: 0, life: rand(900, 1400), delay: i * 85,
+          x: c.x + rand(-1.2, 1.2) * u, y: c.y - u,
+          vx: rand(-3, 4) * u, vy: rand(-16, -9) * u,
+          r: Math.max(2.5, rand(1.1, 2.2) * u)
+        });
+      }
+      // Underwater bubbles rising up from the candle
+      for (let i = 0; i < 12; i++) {
+        particles.push({
+          kind: 'finaleBubble', t: 0, life: rand(800, 1300), delay: rand(60, 500),
+          x: c.x + rand(-3, 3) * u, y: c.y - 0.5 * u,
+          vx: rand(-4, 4) * u, vy: rand(-22, -11) * u,
+          r: Math.max(1.5, rand(0.5, 1.1) * u)
+        });
+      }
     }
 
     function drawStar(x, y, r) {
@@ -162,6 +180,23 @@
           ctx.globalAlpha = Math.sin(Math.PI * k);
           ctx.fillStyle = cfg.starColor;
           drawStar(q.x, q.y - k * 2 * unit(), q.r * (0.6 + 0.6 * Math.sin(Math.PI * k)));
+        } else if (q.kind === 'smoke') {
+          if (q.t < (q.delay || 0)) continue;
+          const s = t / 1000;
+          ctx.globalAlpha = Math.sin(Math.PI * k) * 0.52;
+          ctx.fillStyle = 'rgba(224, 245, 255, 0.9)';
+          ctx.beginPath();
+          ctx.arc(q.x + q.vx * s + Math.sin(k * 5) * unit() * 0.8, q.y + q.vy * s, q.r * (0.7 + k * 1.1), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (q.kind === 'finaleBubble') {
+          if (q.t < (q.delay || 0)) continue;
+          const s = t / 1000;
+          ctx.globalAlpha = Math.sin(Math.PI * k) * 0.85;
+          ctx.strokeStyle = 'rgba(205, 244, 255, 1)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          ctx.arc(q.x + q.vx * s + Math.sin(k * 7) * unit() * 0.7, q.y + q.vy * s, q.r, 0, Math.PI * 2);
+          ctx.stroke();
         } else {
           const x = lerp(q.x0, q.x1, k);
           const y = lerp(q.y0, q.y1, k);
